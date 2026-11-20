@@ -1,0 +1,55 @@
+/* Compact reading layout; prose remains authored by the delegated writer. */
+body{font-size:14px;line-height:1.65}
+.intro{font-size:11px;margin-bottom:8px}
+.reader{gap:10px}
+.paper-picker[data-slot=tabs-list]{gap:6px}
+.paper-picker .paper-tab{min-height:52px;padding:8px 10px;gap:3px;font-size:13px}
+.paper-tab small{font-size:10px;line-height:1.4}
+.paper{gap:14px;padding-block:17px}
+.paper [data-slot=card-header],.paper [data-slot=card-content],.paper [data-slot=card-footer]{padding-inline:18px}
+.paper [data-slot=card-header]{gap:6px}
+.paper [data-slot=card-description]{font-size:10px}
+.paper h1{font-size:25px}
+.subtitle{font-size:17px;line-height:1.45}
+.claim{font-size:14px;line-height:1.7;padding-top:4px}
+.paper [data-slot=card-content]{gap:17px}
+.typeset{--typeset-size:14px;--typeset-leading:1.7;--typeset-flow:.55em;font-size:14px}
+.paper h2{font-size:13px;line-height:1.5;margin-bottom:6px}
+.paper h3,.typeset h3{font-size:14px;line-height:1.6}
+.method li{margin-block-start:7px!important;padding-inline-start:3px}
+.method p{margin-block-start:1px!important}
+.evidence [data-slot=table]{font-size:12px;line-height:1.6}
+.evidence [data-slot=table-head],.evidence [data-slot=table-cell]{padding:7px 6px}
+.evidence[data-columns="4"] [data-slot=table],.evidence[data-columns="5"] [data-slot=table]{min-width:560px}
+.evidence[data-columns="4"] [data-slot=table-cell]:first-child,.evidence[data-columns="5"] [data-slot=table-cell]:first-child,.evidence[data-columns="4"] [data-slot=table-head]:first-child,.evidence[data-columns="5"] [data-slot=table-head]:first-child{width:18%}
+.evidence [data-slot=table-container]{min-width:0;max-width:100%}
+.note{font-size:11px;line-height:1.65;margin-top:6px}
+.meaning{padding:12px}
+.meaning .limit{font-size:12px;line-height:1.7}
+.paper [data-slot=accordion-trigger],.library-extras [data-slot=accordion-trigger]{font-size:12px;line-height:1.55;padding-block:11px}
+.paper [data-slot=accordion-content],.library-extras [data-slot=accordion-content]{font-size:13px;line-height:1.7}
+.paper [data-slot=card-footer]{padding-top:12px}
+.source-location{font-size:10px}
+.paper nav{font-size:11px;gap:6px 14px;margin-top:5px}
+.method-figure figure{padding:8px}
+.method-figure figcaption,.paper figcaption{font-size:11px;line-height:1.65;margin-top:7px}
+.library-extras{margin-top:13px}
+.deep-body{font-size:13px;--typeset-size:13px;--typeset-leading:1.65}
+.deep-table{margin-block:8px}
+.deep-table table{font-size:11px;line-height:1.65}
+.deep-table th,.deep-table td{padding:7px 8px}
+dt{margin-top:10px}
+@media(max-width:480px){
+ .paper-picker .paper-tab{min-height:50px;padding:8px;font-size:12px}
+ .paper-picker small{font-size:10px}
+ .paper{gap:13px;padding-block:15px}
+ .paper [data-slot=card-header],.paper [data-slot=card-content],.paper [data-slot=card-footer]{padding-inline:13px}
+ .paper h1{font-size:23px}
+ .subtitle{font-size:16px}
+ .claim{font-size:14px}
+ .typeset{--typeset-size:14px;font-size:14px}
+ .paper [data-slot=card-content]{gap:16px}
+ .meaning{padding:10px}
+ .method-figure figure{padding:6px}
+ .deep-body{--typeset-size:13px;font-size:13px}
+}

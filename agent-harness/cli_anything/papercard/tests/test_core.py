@@ -1,0 +1,108 @@
+import json
+import os
+from pathlib import Path
+import shutil
+import subprocess
+import sys
+import pytest
+from cli_anything.papercard.core import generation, project, sources
+
+
+def _resolve_cli():
+    path = shutil.which('cli-anything-papercard')
+    if path:
+        return [path]
+    if os.environ.get('CLI_ANYTHING_FORCE_INSTALLED') == '1':
+        raise RuntimeError('Install cli-anything-papercard first')
+    return [sys.executable, '-m', 'cli_anything.papercard']
+
+
+def invoke(*args, success=True):
+    result = subprocess.run(_resolve_cli() + ['--json'] + list(map(str, args)), capture_output=True, text=True)
+    assert bool(result.returncode == 0) == success, result.stdout + result.stderr
+    return json.loads(result.stdout)
+
+
+def test_id_validation():
+    assert sources.paper_id('https://arxiv.org/html/2607.15275v1') == '2607.15275'
+    with pytest.raises(ValueError):
+        sources.paper_id('../private')
+
+
+def test_dry_run(tmp_path):
+    dest = tmp_path / 'absent'
+    assert invoke('--dry-run', 'project', 'init', dest)['dry_run']
+    assert not dest.exists()
+
+
+def test_json_failure(tmp_path):
+    assert invoke('-p', tmp_path, 'project', 'status', success=False)['ok'] is False
+    assert invoke('not-a-command', success=False)['ok'] is False
+
+
+def test_channels_undo_and_lock(tmp_path):
+    root = tmp_path / 'project'
+    invoke('project', 'init', root)
+    invoke('-p', root, 'project', 'channels', 'SJC')
+    invoke('-p', root, 'project', 'undo')
+    assert invoke('-p', root, 'project', 'status')['config']['channels'] == ['SJK', 'SJC']
+    with project.locked(root):
+        with pytest.raises(ValueError):
+            with project.locked(root):
+                pass
+
+
+def test_stream_rejects_incomplete_and_empty():
+    with pytest.raises(ValueError, match='incomplete'):
+        generation.parse_stream([])
+    with pytest.raises(ValueError, match='empty'):
+        generation.parse_stream([b'data: {"type":"message_stop"}'])
+
+
+def test_html_inventory():
+    result = sources.inspect_html('<html><h1>Synthetic fixture</h1><figure><img src="method.png"><figcaption>Fixture, not a paper result</figcaption></figure></html>', 'file:///example/paper.html')
+    assert result['figures'][0]['url'] == 'file:///example/method.png'
+
+
+def test_actual_backend_with_synthetic_input(tmp_path):
+    """Not a model-science test: explicitly synthetic prose through real renderer/auditor."""
+    from PIL import Image
+    root = tmp_path / 'project'
+    args = ['project', 'init', root]
+    node = os.environ.get('PAPERCARD_TEST_NODE_ROOT')
+    if node:
+        args += ['--node-root', node]
+    invoke(*args)
+    html = tmp_path / 'source.html'
+    html.write_text('<html><article><h1>Software test fixture</h1><p>Explicitly synthetic test input; no paper or experiment is represented.</p></article></html>')
+    figure = tmp_path / 'test.png'
+    Image.new('RGB', (8, 8), 'white').save(figure)
+    ident = '2601.00001'
+    invoke('-p', root, 'paper', 'add', html, '--id', ident, '--name', 'Synthetic fixture', '--version', 'v1', '--figure', figure)
+    item = project.load(root)['papers'][0]
+    card = {key: 'Synthetic test text; not a scientific claim.' for key in generation.FIELDS}
+    card.update({key: item[key] for key in ['id', 'name', 'version', 'tag']})
+    card.update(method=[['Input', 'Synthetic text.'], ['Process', 'Synthetic text.'], ['Output', 'Synthetic text.']], headers=['Fixture', 'Status'], rows=[['Not an experiment', 'Synthetic']])
+    sections = [{'number': f'{i:02d}', 'title': 'Synthetic fixture', 'markdown': '[Paper: User-provided excerpt] Explicitly synthetic fixture. [Analysis] No scientific result. [Hypothesis] innovation status: unverified; validation: software-only; failure mode: malformed input.'} for i in range(1, 17)]
+    response = tmp_path / 'response.json'
+    response.write_text(json.dumps({'card': card, 'full': {'primary': 'methods', 'secondary': 'None', 'sections': sections}}))
+    invoke('-p', root, 'response', 'import', ident, response)
+    assert invoke('-p', root, '--dry-run', 'generate')['papers'][0]['action'] == 'reuse'
+    # Fail if real Node dependencies are missing; no fake renderer or skipped E2E.
+    assert invoke('-p', root, 'doctor')['ok']
+    assert invoke('-p', root, 'run')['build']['papers'] == 1
+    output = root / 'output'
+    assert 'data:image/png;base64,' in (output / '论文卡片.html').read_text()
+    assert (output / 'cards' / (ident + '.md')).is_file()
+    with pytest.raises(ValueError):
+        broken = dict(card)
+        broken['rows'] = [['mismatched']]
+        generation.validate({'card': broken, 'full': {'primary': 'methods', 'sections': sections}}, item)
+    for width, dark in [(728, False), (390, True)]:
+        args = ['-p', root, 'preview', 'capture', '--width', width]
+        if dark:
+            args.append('--dark')
+        bundle = invoke(*args)
+        assert (Path(bundle['_bundle_dir']) / 'artifacts' / 'reading.png').read_bytes().startswith(b'\x89PNG')
+        assert (Path(bundle['_bundle_dir']) / 'artifacts' / (ident + '.png')).is_file()
+    assert invoke('-p', root, 'preview', 'latest')['status'] == 'ok'

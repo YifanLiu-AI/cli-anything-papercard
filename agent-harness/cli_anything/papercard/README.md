@@ -1,0 +1,98 @@
+# CLI Anything · Paper Card
+
+Turn paper source material into readable Chinese research cards: direct Sonnet text generation, original method figures, 16-section deep reading, and a compact 14px React/shadcn interface.
+
+## Install the skill
+
+```bash
+npx skills add YifanLiu-AI/cli-anything-papercard --skill cli-anything-papercard
+```
+
+The skill installation adds instructions to your AI assistant. Install the actual CLI separately:
+
+```bash
+git clone https://github.com/YifanLiu-AI/cli-anything-papercard.git
+cd cli-anything-papercard
+uv tool install ./agent-harness
+cli-anything-papercard --help
+```
+
+Python 3.11+, Node.js and npm are required. macOS and Linux are supported; project locking currently uses `fcntl`.
+
+## Generate cards
+
+```bash
+cli-anything-papercard project init ./cards
+cli-anything-papercard -p ./cards backend install
+cli-anything-papercard source inspect /path/to/paper.html
+cli-anything-papercard -p ./cards paper add /path/to/paper.html --id 2607.15275 --name RoboTTT --figure /path/to/method.png
+cli-anything-papercard -p ./cards --dry-run run
+cli-anything-papercard -p ./cards run
+```
+
+`paper add` also accepts an arXiv ID or arXiv/alphaXiv link and downloads arXiv HTML. Choose the original method figure explicitly with `--figure PATH_OR_URL` or `--figure-index N`; the latter is an image-list position, not the paper's Figure number. Text input also needs an explicit original figure. PDF import is not built in: prepare reliable text with the upstream nature-paper-card tools first.
+
+The result is `cards/output/论文卡片.html`, an offline, self-contained page, plus `inline.html`, Markdown and individual cards. Full original figures stay visible; the 16-section record expands on demand.
+
+## Model credentials
+
+The CLI calls `claude-sonnet-5-5` through the Anthropic Messages protocol as a text-only LLM. It sends no tool definitions and launches no coding agent. The default named channels are `SJK`, then `SJC`; these are configuration labels, not bundled accounts or endorsed services. A compatible endpoint must actually provide the requested model.
+
+Load credentials from your private environment or secret manager:
+
+- `PAPERCARD_SJK_BASE_URL` and `PAPERCARD_SJK_API_KEY`;
+- optional `PAPERCARD_SJC_BASE_URL` and `PAPERCARD_SJC_API_KEY` for fallback.
+
+Do not place real keys in project files, repository files or command history. Alternatively, the CLI can read matching channel entries from your own CC Switch database in read-only mode. No credentials are included here. An upstream model field is a reported identity, not independent model attestation.
+
+## Commands
+
+```text
+project init / status / channels / undo / redo
+source inspect
+paper add / list / remove
+response import
+generate [--id ID] [--force]
+audit
+build
+run
+doctor
+backend install
+preview recipes / capture / latest
+repl
+```
+
+Global flags precede commands: `--project/-p`, `--json`, `--dry-run`. Failures produce nonzero exit codes. Mutations save automatically under an exclusive project lock. Undo/redo changes catalog/configuration only; it never deletes generated files or refunds API calls.
+
+`run` reuses valid responses. If an existing response no longer matches its sources/prompt, it stops rather than silently purchasing another generation; review it and explicitly use `generate --force`. Structural errors stop export. The upstream auditor's warnings remain visible. Neither schema checks nor screenshots certify scientific correctness: review claims, numbers, baselines and source locators.
+
+## Preview
+
+```bash
+cli-anything-papercard -p ./cards --json preview capture --width 728
+cli-anything-papercard -p ./cards --json preview capture --width 390 --dark
+cli-anything-papercard -p ./cards --json preview latest
+```
+
+These use real, isolated headless Chromium to check navigation, original images, 14px prose and page overflow. A CLI-Anything Preview Bundle contains PNG, offline HTML and JSON checks. Use `_manifest_path` / `_bundle_dir` to inspect it; if installed, `cli-hub previews inspect BUNDLE_DIR` is also supported. No preview server or live session is started.
+
+Set `PAPERCARD_BROWSER_EXECUTABLE` to your existing Chromium/Chrome executable, or install the Playwright-managed browser with the Python environment containing this CLI. It never attaches to your daily browser session.
+
+## Development and tests
+
+```bash
+uv venv .venv
+uv pip install --python .venv/bin/python -e './agent-harness[test]'
+CLI_ANYTHING_FORCE_INSTALLED=1 PATH="$PWD/.venv/bin:$PATH" .venv/bin/python -m pytest agent-harness/cli_anything/papercard/tests -v
+```
+
+Public tests use explicitly synthetic input, never a fabricated scientific claim, and exercise the real upstream auditor and real Node UI builder. They make no paid LLM requests. The original local workflow was additionally checked against six full papers and their actual saved Sonnet responses; that private corpus is not distributed here. Current live channel availability is not guaranteed by those past calls.
+
+## Upstream and licensing
+
+- `nature-paper-card` v1.2.0: Yuan1z0825/nature-skills, snapshot `9bd1d0823f564752f0dcc701f9bd3a0001fffdc5`; Apache-2.0. Auditor code is vendored without modification.
+- Official shadcn/ui components and Typeset: MIT; license retained under package resources.
+- CLI-Anything ReplSkin and Preview Bundle helper: upstream license retained under package resources.
+- Wrapper code: MIT. See `LICENSE` and `THIRD_PARTY_NOTICES.md`.
+
+This is an independent workflow wrapper, not an official Nature, Anthropic, Vercel or CLI-Anything product.
