@@ -23,6 +23,14 @@ def validate(obj, item):
     if not isinstance(c['method'],list) or len(c['method'])!=3 or any(not isinstance(r,list) or len(r)!=2 or any(not isinstance(x,str) or not x for x in r) for r in c['method']):raise ValueError('method 必须为三组模块和解释。')
     if not isinstance(c['headers'],list) or not c['headers'] or any(not isinstance(x,str) for x in c['headers']):raise ValueError('表头不正确。')
     if not isinstance(c['rows'],list) or not c['rows'] or any(not isinstance(r,list) or len(r)!=len(c['headers']) or any(not isinstance(x,str) for x in r) for r in c['rows']):raise ValueError('表格列数或类型不正确。')
+    emphasis=c.get('emphasis')
+    if emphasis is not None:
+        if not isinstance(emphasis,dict):raise ValueError('emphasis 必须为对象。')
+        methods=emphasis.get('method',[]);takeaway=emphasis.get('takeaway',[])
+        if not isinstance(methods,list) or len(methods)!=3:raise ValueError('emphasis.method 必须对应三个方法段。')
+        for i,phrases in enumerate(methods):
+            if not isinstance(phrases,list) or len(phrases)>3 or any(not isinstance(v,str) or not v.strip() or v not in c['method'][i][1] or len(v)>=len(c['method'][i][1]) for v in phrases):raise ValueError('强调短语必须逐字来自对应方法段，且不能是整段。')
+        if not isinstance(takeaway,list) or len(takeaway)>2 or any(not isinstance(v,str) or not v.strip() or v not in c['takeaway'] or len(v)>=len(c['takeaway']) for v in takeaway):raise ValueError('强调短语必须逐字来自贡献解读，且不能是整段。')
     sections=f.get('sections',[])
     if not isinstance(sections,list) or len(sections)!=16:raise ValueError('精读记录必须为16节。')
     for i,s in enumerate(sections,1):
@@ -70,7 +78,7 @@ def credentials(channel):
 def request_payload(root,item,config):
     src=Path(root)/'sources'/item['id']
     body={'identity':{k:item[k] for k in ['id','name','version','tag','project'] if k in item},
-          'expected_card_fields':FIELDS,'method_figure':json.loads((src/'figure.json').read_text()),
+          'expected_card_fields':FIELDS+['emphasis'],'method_figure':json.loads((src/'figure.json').read_text()),
           'evidence_inventory':json.loads((src/'inventory.json').read_text()),
           'source_scope':item['source_kind']+' source; structure-grounded; paper-only; no independent external history verification',
           'paper_text':(src/'paper.txt').read_text()}

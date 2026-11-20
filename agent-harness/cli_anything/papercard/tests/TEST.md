@@ -20,3 +20,7 @@ agent-harness/cli_anything/papercard/tests/test_core.py::test_html_inventory PAS
 agent-harness/cli_anything/papercard/tests/test_core.py::test_actual_backend_with_synthetic_input PASSED [100%]
 ============================== 7 passed in 6.69s ===============================
 ```
+
+## v1.1.0 visual hierarchy
+
+7 public tests passed. New assertions verify exact phrase validation rejects invented emphasis and actual Chromium renders three inline strong phrases without changing paragraph text. Original 728px light / 390px dark checks remain enabled. No model requests were sent.

@@ -31,7 +31,7 @@ def guarded(fn):
 @click.option('--project','-p',default='.',type=click.Path(path_type=Path),help='项目目录或 project.json。')
 @click.option('--json','use_json',is_flag=True,help='输出单个 JSON 对象。')
 @click.option('--dry-run',is_flag=True,help='只输出计划，不写文件、不发请求。')
-@click.version_option('1.0.0')
+@click.version_option('1.1.0')
 @click.pass_context
 def cli(ctx,project,use_json,dry_run):
     """固定风格论文卡片：纯 Sonnet API、原图、16节与14px排版。"""
@@ -216,7 +216,7 @@ def latest_cmd(obj):emit(preview_core.latest(obj['root']))
 def repl(ctx):
     """用同一组命令交互；输入 exit 退出。"""
     from .utils.repl_skin import ReplSkin
-    skin=ReplSkin('papercard',version='1.0.0')
+    skin=ReplSkin('papercard',version='1.1.0')
     if not ctx.obj['json']:skin.print_banner()
     prompt=skin.create_prompt_session() if sys.stdin.isatty() and not ctx.obj['json'] else None
     while True:

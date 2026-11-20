@@ -96,3 +96,7 @@ Public tests use explicitly synthetic input, never a fabricated scientific claim
 - Wrapper code: MIT. See `LICENSE` and `THIRD_PARTY_NOTICES.md`.
 
 This is an independent workflow wrapper, not an official Nature, Anthropic, Vercel or CLI-Anything product.
+
+## Version 1.1.0: reading hierarchy
+
+Insight/method uses teal, evidence blue, interpretation purple and boundaries amber, with explicit text labels. Result columns are selected by their header meaning rather than assuming the last column is positive evidence. Sparse phrase-level emphasis highlights 2–3 exact phrases per method paragraph while preserving the sentence and data. New responses may provide `card.emphasis` with three method phrase lists and up to two takeaway phrases; validation rejects text that is absent from its paragraph. Older responses remain readable, and the original six cards retain curated phrase selections. There are no left-edge colour bars or whole-paragraph bolding.

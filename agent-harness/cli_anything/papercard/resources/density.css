@@ -53,3 +53,52 @@ dt{margin-top:10px}
  .method-figure figure{padding:6px}
  .deep-body{--typeset-size:13px;font-size:13px}
 }
+
+/* Reading hierarchy: role colours, not performance judgements. */
+:root{
+ --reading-insight:light-dark(#0f6b61,#76dcc7);
+ --reading-evidence:light-dark(#244eb5,#9fbeff);
+ --reading-interpretation:light-dark(#6946aa,#d0b6fb);
+ --reading-boundary:light-dark(#8b5415,#edc68e);
+ --reading-model:light-dark(#51628d,#b0bfdf);
+}
+[data-reading-tone="insight"],[data-topic="insight"]{--reading-ink:var(--reading-insight)}
+[data-reading-tone="evidence"],[data-topic="evidence"]{--reading-ink:var(--reading-evidence)}
+[data-reading-tone="interpretation"],[data-topic="interpretation"]{--reading-ink:var(--reading-interpretation)}
+[data-reading-tone="boundary"]{--reading-ink:var(--reading-boundary)}
+[data-topic="model"]{--reading-ink:var(--reading-model)}
+.paper-meta{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.paper-meta [data-slot="badge"]{font-size:10px;line-height:1.4;padding:3px 8px;color:var(--reading-ink);border-color:color-mix(in oklab,var(--reading-ink) 24%,var(--border));background:color-mix(in oklab,var(--reading-ink) 8%,var(--card))}
+.paper-picker .paper-tab{border-color:color-mix(in oklab,var(--reading-ink) 16%,var(--border));background:color-mix(in oklab,var(--reading-ink) 3%,var(--card))}
+.paper-picker .paper-tab[data-state="active"]{background:color-mix(in oklab,var(--reading-ink) 12%,var(--card))!important;border-color:var(--reading-ink)!important;color:var(--reading-ink)}
+.paper-picker .paper-tab[data-state="active"] small{color:var(--reading-ink)}
+.lead-panel{padding:10px 12px;margin-top:4px;border:1px solid color-mix(in oklab,var(--reading-ink) 22%,var(--border));border-radius:var(--radius);background:color-mix(in oklab,var(--reading-ink) 7%,var(--card))}
+.reading-label{display:block;font-size:11px;line-height:1.5;font-weight:600;color:var(--reading-ink,var(--paper-muted));margin-bottom:4px}
+.lead-panel .claim{padding-top:0;font-size:14px;color:var(--foreground)}
+.reading-number{font-weight:650;font-variant-numeric:tabular-nums;color:var(--reading-ink,var(--reading-evidence))}
+.scenario{margin-top:9px;padding:9px 11px;border-radius:var(--radius);background:color-mix(in oklab,var(--muted) 68%,var(--card));font-size:13px;line-height:1.7}
+.scenario p{margin-top:0!important}
+.scenario .reading-label{font-weight:500;font-size:10px;margin-bottom:3px}
+.method-section h2,.method-section .method h3{color:var(--reading-ink)}
+.method-section .method h3{font-weight:600}
+.method-section .method li::marker{color:var(--reading-ink);font-weight:600}
+.evidence h2{color:var(--reading-evidence)}
+.evidence [data-slot="table-header"]{background:color-mix(in oklab,var(--reading-evidence) 4%,var(--card))}
+.evidence [data-slot="table-head"]{font-weight:500}
+.evidence [data-slot="table-cell"]:last-child{color:var(--foreground)}
+.evidence [data-slot="table-cell"][data-cell-role="result"],.evidence [data-slot="table-head"][data-cell-role="result"]{--reading-ink:var(--reading-evidence);color:var(--reading-evidence);background:color-mix(in oklab,var(--reading-evidence) 7%,var(--card))}
+.evidence [data-slot="table-cell"][data-cell-role="boundary"],.evidence [data-slot="table-head"][data-cell-role="boundary"]{color:var(--reading-boundary);background:color-mix(in oklab,var(--reading-boundary) 4%,var(--card))}
+.paper .meaning{padding:0;background:transparent;display:flex;flex-direction:column;gap:9px}
+.takeaway-panel,.boundary-panel{padding:10px 12px;border:1px solid color-mix(in oklab,var(--reading-ink) 18%,var(--border));border-radius:var(--radius);background:color-mix(in oklab,var(--reading-ink) 6%,var(--card))}
+.paper .meaning h2{margin-bottom:5px;color:var(--reading-ink)}
+.meaning p{margin-top:0!important}
+.meaning .limit{color:var(--foreground);font-size:13px;line-height:1.7}
+.meaning .note{font-size:10px;line-height:1.6}
+.deep-sections [data-slot="accordion-trigger"]{gap:8px;align-items:center}
+.deep-sections .section-heading{flex:1;text-align:left;color:var(--reading-ink,var(--foreground))}
+.section-number{display:inline-flex;align-items:center;justify-content:center;min-width:27px;padding:1px 5px;border-radius:5px;font:10px/1.6 var(--study-mono);color:var(--reading-ink,var(--paper-muted));background:color-mix(in oklab,var(--reading-ink,var(--muted)) 9%,var(--card))}
+@media(max-width:480px){.lead-panel,.takeaway-panel,.boundary-panel{padding:9px 10px}.scenario{padding:8px 10px}}
+@media print{.reading-number{color:inherit}.lead-panel,.takeaway-panel,.boundary-panel{background:transparent}}
+
+/* Sparse phrase-level emphasis: keep paragraphs readable at 14px. */
+.paper .key-phrase{font-weight:700;color:inherit;background:none;text-decoration:none}

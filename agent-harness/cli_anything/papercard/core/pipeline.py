@@ -52,7 +52,7 @@ def assemble(root,data,dest):
     for n,v in [('papers.json',brief),('full-cards.json',full)]:project.dump(dest/'src'/n,v)
     project.dump(dest/'assets.json',assets)
     (dest/'论文卡片.md').write_text('\n\n---\n\n'.join(merged))
-    for n in ['cards.tsx','cards.css','density.css']:shutil.copy2(RES/n,dest/'src'/n)
+    for n in ['cards.tsx','cards.css','density.css','emphasis.json']:shutil.copy2(RES/n,dest/'src'/n)
     return brief
 
 def audit(root,dry_run=False):

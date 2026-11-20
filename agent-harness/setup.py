@@ -4,7 +4,7 @@ from setuptools import setup, find_namespace_packages
 root = Path(__file__).parent
 assets = ['README.md','tests/TEST.md']+[str(p.relative_to(root/'cli_anything/papercard')) for sub in ['resources','skills']
           for p in (root/'cli_anything/papercard'/sub).rglob('*') if p.is_file() and '__pycache__' not in str(p)]
-setup(name='cli-anything-papercard', version='1.0.0',
+setup(name='cli-anything-papercard', version='1.1.0',
       description='Readable Chinese paper cards with original figures and direct Sonnet generation',
       url='https://github.com/YifanLiu-AI/cli-anything-papercard',
       license='MIT', license_files=['LICENSE'],

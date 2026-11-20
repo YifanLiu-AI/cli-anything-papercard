@@ -1,6 +1,6 @@
 ---
 name: cli-anything-papercard
-description: 将论文原文生成易读的中文精读卡，包含原始方法流程图、16节证据分析、14px紧凑HTML与Markdown。适用于论文卡片、论文精读、批量阅读；Sonnet通过纯Messages API写文案，CLI负责语料、审计、模板与预览。
+description: 将论文原文生成易读的中文精读卡，包含原始方法流程图、段内关键词加粗、颜色分层、16节证据分析、14px紧凑HTML与Markdown。适用于论文卡片、论文精读、批量阅读；Sonnet通过纯Messages API写文案，CLI负责语料、审计、模板与预览。
 ---
 
 # Paper Card CLI
@@ -24,6 +24,8 @@ Requires Python 3.11+, Node.js and npm; macOS/Linux project locking uses `fcntl`
 - The CLI prepares input, validates source-linked structure, calls the original nature-paper-card auditor, and builds the real React/shadcn template.
 - Preserve full original method/architecture figures; show them by default after methods and before evidence. Do not invent or crop a scientific flowchart.
 - Use the established 14px serif typography and compact spacing. Keep all 16 deep-reading sections available without requiring every section open at once.
+- Visually separate insight/method (teal), evidence (blue), interpretation (purple), and evaluation boundaries (amber). Use text labels as well as colour; no decorative left-edge bars.
+- Inside method paragraphs, emphasize only 2–3 short phrases about structure, operation or conditions (e.g. “每个 DiT 层”, “一步梯度更新”). Keep the original sentence and data intact; do not bold whole sentences or every technical term. The optional `card.emphasis` maps exact source phrases to their paragraph; legacy responses without it still render.
 - Distinguish source facts, author-stated limitations, reader analysis and hypotheses. Structural audit success is not a claim that scientific facts were independently verified.
 
 ## First workflow

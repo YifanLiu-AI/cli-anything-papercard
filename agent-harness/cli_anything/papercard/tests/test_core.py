@@ -82,9 +82,14 @@ def test_actual_backend_with_synthetic_input(tmp_path):
     item = project.load(root)['papers'][0]
     card = {key: 'Synthetic test text; not a scientific claim.' for key in generation.FIELDS}
     card.update({key: item[key] for key in ['id', 'name', 'version', 'tag']})
+    card['emphasis']={'method':[['Synthetic'],['Synthetic'],['Synthetic']],'takeaway':['Synthetic']}
     card.update(method=[['Input', 'Synthetic text.'], ['Process', 'Synthetic text.'], ['Output', 'Synthetic text.']], headers=['Fixture', 'Status'], rows=[['Not an experiment', 'Synthetic']])
     sections = [{'number': f'{i:02d}', 'title': 'Synthetic fixture', 'markdown': '[Paper: User-provided excerpt] Explicitly synthetic fixture. [Analysis] No scientific result. [Hypothesis] innovation status: unverified; validation: software-only; failure mode: malformed input.'} for i in range(1, 17)]
     response = tmp_path / 'response.json'
+    obj={'card':card,'full':{'primary':'methods','secondary':'None','sections':sections}}
+    generation.validate(obj,item)
+    bad=json.loads(json.dumps(obj));bad['card']['emphasis']['method'][0]=['invented phrase']
+    with pytest.raises(ValueError):generation.validate(bad,item)
     response.write_text(json.dumps({'card': card, 'full': {'primary': 'methods', 'secondary': 'None', 'sections': sections}}))
     invoke('-p', root, 'response', 'import', ident, response)
     assert invoke('-p', root, '--dry-run', 'generate')['papers'][0]['action'] == 'reuse'
@@ -94,6 +99,17 @@ def test_actual_backend_with_synthetic_input(tmp_path):
     output = root / 'output'
     assert 'data:image/png;base64,' in (output / '论文卡片.html').read_text()
     assert (output / 'cards' / (ident + '.md')).is_file()
+    from playwright.sync_api import sync_playwright
+    from cli_anything.papercard.utils.papercard_backend import browser_executable
+    with sync_playwright() as pw:
+        browser=pw.chromium.launch(headless=True,executable_path=browser_executable())
+        page=browser.new_page()
+        page.goto((output/'论文卡片.html').as_uri())
+        page.locator('.method li p strong').first.wait_for()
+        assert page.locator('.method li p strong').count()==3
+        assert page.locator('.method li p').first.text_content()=='Synthetic text.'
+        assert page.locator('[data-cell-role=neutral]').count()>0
+        browser.close()
     with pytest.raises(ValueError):
         broken = dict(card)
         broken['rows'] = [['mismatched']]

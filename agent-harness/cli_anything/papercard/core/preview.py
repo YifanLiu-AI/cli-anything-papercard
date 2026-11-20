@@ -62,4 +62,4 @@ def capture(root,width=728,dark=False,dry_run=False):
             {'project_path':str(Path(root)/'project.json'),'html_mtime_ns':source.stat().st_mtime_ns},files,
             {'headline':'论文卡片实际渲染','facts':checks,'warnings':['科学事实正确性不由像素或结构测试证明。']},
             cache_key='stat:'+str(source.stat().st_mtime_ns)+':'+str(width)+':'+str(dark),
-            generator={'entry_point':'cli-anything-papercard','harness_version':'1.0.0','backend':'Playwright Chromium'},metrics={'papers':len(checks),'width':width,'dark':dark})
+            generator={'entry_point':'cli-anything-papercard','harness_version':'1.1.0','backend':'Playwright Chromium'},metrics={'papers':len(checks),'width':width,'dark':dark})
