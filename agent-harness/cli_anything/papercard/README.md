@@ -19,6 +19,22 @@ cli-anything-papercard --help
 
 Python 3.11+, Node.js and npm are required. macOS and Linux are supported; project locking currently uses `fcntl`.
 
+## Check reading notes offline
+
+Open the repository's `examples/Review.html` in a browser to try an editable
+practice card with synthetic data. You can also check quotations and the
+numbers in a result against a local text file. From the repository root:
+
+```bash
+cli-anything-papercard --json source check examples/notes.json --source examples/example.txt
+cli-anything-papercard --json source check examples/notes.json --source examples/example.txt --html my-review.html
+```
+
+For a paper already in your project, use `-p ./cards` and replace `--source PATH`
+with `--id ID`. The optional report contains the full source. Review each quote,
+its interpretation and units yourself. This local step is independent of model
+responses, the renderer and paid generation.
+
 ## Generate cards
 
 ```bash
@@ -49,7 +65,7 @@ Do not place real keys in project files, repository files or command history. Al
 
 ```text
 project init / status / channels / undo / redo
-source inspect
+source inspect / check
 paper add / list / remove
 response import
 generate [--id ID] [--force]

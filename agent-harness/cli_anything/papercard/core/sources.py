@@ -6,6 +6,7 @@ from pathlib import Path
 import re
 import shutil
 from urllib.parse import urljoin, urlparse
+from urllib.request import url2pathname
 import requests
 from bs4 import BeautifulSoup
 from PIL import Image
@@ -76,10 +77,17 @@ def add(root, source, ident=None, name=None, tag='论文精读', figure=None, fi
     if figure_index:
         matches=[f for f in parsed['figures'] if f['number']==figure_index]
         if not matches:raise ValueError('原图序号不存在；先运行 source inspect 查看原图列表。')
+        caption = matches[0]['caption']
         figure=matches[0]['url']
         if figure.startswith('file:'):
-            from urllib.request import url2pathname
             figure=url2pathname(urlparse(figure).path)
+    else:
+        def same_image(url):
+            if not figure or not url.startswith('file:'):
+                return url == figure
+            local_image = Path(url2pathname(urlparse(url).path)).resolve()
+            return local_image == Path(figure).expanduser().resolve()
+        caption = next((f['caption'] for f in parsed['figures'] if same_image(f['url'])), '')
     if not figure:raise ValueError('必须显式指定 --figure 原图路径/URL 或 --figure-index。')
     item={'id':key,'name':name or parsed['title'] or key,'version':(re.search(re.escape(key)+r'(v\d+)',parsed['text']) or [None,'v1'])[1]+' · 来源导入',
           'tag':tag,'source_url':url,'figure_url':figure if figure.startswith('http') else '','source_kind':'html' if parsed['figures'] or '<html' in html.lower() else 'text'}
@@ -91,7 +99,7 @@ def add(root, source, ident=None, name=None, tag='论文精读', figure=None, fi
         (dest/'original.html' if item['source_kind']=='html' else dest/'original.txt').write_text(html)
         (dest/'paper.txt').write_text(parsed['text']);(dest/'figure.png').write_bytes(png)
         project.dump(dest/'inventory.json',parsed['inventory'])
-        project.dump(dest/'figure.json',{'url':item['figure_url'],'caption':next((f['caption'] for f in parsed['figures'] if f['url']==figure),'')})
+        project.dump(dest/'figure.json',{'url':item['figure_url'],'caption':caption})
         before=deepcopy(data);data['papers'].append(item);project.save(root,data,before,'paper add '+key)
     return {'paper':item,'source_characters':len(parsed['text'])}
 

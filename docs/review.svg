@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 436" width="1080" height="436" role="img" aria-labelledby="title desc">
+  <title id="title">PaperCard 离线核对示例</title>
+  <desc id="desc">虚构演示。左边是用时从 32 秒降至 18 秒的观点和读者解读，右边展示原文第 4 行和未计入的索引成本。</desc>
+  <style>
+    text { font-family: "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif; fill: #152b46; }
+    .serif { font-family: Georgia, "Songti SC", "Noto Serif CJK SC", serif; font-weight: bold; }
+    .label { font-size: 15px; font-weight: 600; fill: #236456; }
+    .body { font-size: 20px; }
+    .muted { font-size: 17px; fill: #53687c; }
+    .blue { fill: #2553ad; }
+  </style>
+  <rect width="1080" height="436" fill="#f4f4ee" rx="16"/>
+  <rect x="32" y="28" width="34" height="40" rx="7" fill="#152b46"/>
+  <text x="40" y="56" style="font:bold italic 26px Georgia,serif; fill:white">P</text>
+  <text x="78" y="56" class="serif" font-size="25">PaperCard</text>
+  <text x="1046" y="53" class="label" text-anchor="end">阅读练习　/　虚构数据</text>
+  <text x="32" y="121" class="serif" font-size="33">临时索引能帮人更快找到一条笔记吗？</text>
+  <rect x="32" y="151" width="486" height="252" rx="12" fill="#fff" stroke="#d9e0e2"/>
+  <rect x="546" y="151" width="502" height="252" rx="12" fill="#fff" stroke="#d9e0e2"/>
+  <rect x="48" y="168" width="454" height="109" rx="8" fill="#f2f6ff" stroke="#95afe0"/>
+  <text x="65" y="195" class="label blue">01　原文结果</text>
+  <text x="485" y="195" class="label" text-anchor="end">第 4 行</text>
+  <text x="65" y="229" class="body">使用临时索引，查找一条笔记的中位用时</text>
+  <text x="65" y="259" class="body">从 32 秒降到 18 秒。</text>
+  <text x="65" y="312" class="label blue">02　个人解读</text>
+  <text x="485" y="312" class="label" text-anchor="end">第 5 行</text>
+  <text x="65" y="346" class="body">本次查找更快，但把建索引的时间算进去，</text>
+  <text x="65" y="376" class="body">首次使用可能并不划算。</text>
+  <text x="570" y="192" class="label">回到原文</text>
+  <text x="572" y="233" class="muted">4</text>
+  <rect x="608" y="209" width="412" height="32" rx="3" fill="#ffea9d"/>
+  <rect x="608" y="244" width="189" height="32" rx="3" fill="#ffea9d"/>
+  <text x="614" y="232" class="body">顺序翻页的中位用时为 32 秒，临时索引的</text>
+  <text x="614" y="267" class="body">中位用时为 18 秒。</text>
+  <path d="M570 296H1024" stroke="#d9e0e2"/>
+  <text x="572" y="338" class="muted">5</text>
+  <text x="614" y="338" class="body">每人用每种方式只查找了一次，没有记录</text>
+  <text x="614" y="373" class="body">建立索引所需的时间。</text>
+</svg>

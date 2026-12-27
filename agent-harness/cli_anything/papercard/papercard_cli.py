@@ -100,6 +100,30 @@ def inspect_cmd(file):
     result=sources.inspect_html(file.read_text(),file.resolve().as_uri());result.pop('text')
     emit(result)
 
+@source.command('check')
+@click.argument('notes', type=click.Path(exists=True, dir_okay=False, path_type=Path))
+@click.option('--source', 'text', type=click.Path(exists=True, dir_okay=False, path_type=Path),
+              help='本地原文 TXT 或 Markdown。')
+@click.option('--id', 'ident', help='使用已导入项目的论文原文。')
+@click.option('--html', type=click.Path(path_type=Path), help='新建含完整原文的离线核对页。')
+@click.pass_context
+@guarded
+def check_cmd(ctx, notes, text, ident, html):
+    """逐条核对阅读批注 JSON 的摘录、行号及结果数字。"""
+    from .core import review
+    if (ident is None) == (text is None):
+        raise ValueError('请在 --source 和 --id 中任选一个。')
+    if ident is not None:
+        root = ctx.obj['root']
+        key = sources.paper_id(ident)
+        if not any(item['id'] == key for item in proj.load(root)['papers']):
+            raise ValueError('项目里没有这篇论文，请先用 paper list 查看。')
+        text = root / 'sources' / key / 'paper.txt'
+    report = review.run(notes, text, html, ctx.obj['dry'])
+    emit(report)
+    if not report['ok']:
+        ctx.exit(1)
+
 @cli.group()
 def paper():
     """加入、列出或移除论文；选择方法原图。"""

@@ -1,0 +1,67 @@
+[
+  {
+    "source":"开头\r\n从 32 秒降到 18 秒。\r\n结束",
+    "note":{"type":"result","claim":"18 秒","quote":"从 32 秒降到 18 秒。"},
+    "expect":{"status":"matched","line":2}
+  },
+  {
+    "source":"18 秒。",
+    "note":{"type":"result","claim":"8 秒，8 秒","quote":"18 秒。"},
+    "expect":{"status":"numbers","line":1,"absent":["8"]}
+  },
+  {
+    "source":"总量 1,240；差值 −1.25；覆盖率 13.6％",
+    "note":{"type":"result","claim":"覆盖率 13.6%，差值 -1.25，总量 1,240","quote":"总量 1,240；差值 −1.25；覆盖率 13.6％"},
+    "expect":{"status":"matched","line":1}
+  },
+  {
+    "source":"13.6% 和 -7",
+    "note":{"type":"result","claim":"比例 13.6，差值 7","quote":"13.6% 和 -7"},
+    "expect":{"status":"numbers","line":1,"absent":["13.6","7"]}
+  },
+  {
+    "source":"开头\n同一句\n同一句",
+    "note":{"type":"result","claim":"结果","quote":"同一句"},
+    "expect":{"status":"ambiguous","candidates":[2,3]}
+  },
+  {
+    "source":"同一句\n同一句",
+    "note":{"type":"result","claim":"结果","quote":"同一句","line":2},
+    "expect":{"status":"matched","line":2}
+  },
+  {
+    "source":"开头\n另一句\n同一句",
+    "note":{"type":"analysis","claim":"总结","quote":"同一句","line":2},
+    "expect":{"status":"moved","candidates":[3]}
+  },
+  {
+    "source":"第一版",
+    "note":{"type":"result","claim":"8","quote":"第二版"},
+    "expect":{"status":"missing"}
+  },
+  {
+    "source":"一次实验",
+    "note":{"type":"question","claim":"能重复 8 次吗？","quote":"一次实验"},
+    "expect":{"status":"matched","line":1}
+  },
+  {
+    "source":"原文 18 秒",
+    "note":{"type":"analysis","claim":"两轮或许只要 36 秒","quote":"原文 18 秒"},
+    "expect":{"status":"matched","line":1}
+  },
+  {
+    "source":"有 3 个\n条目",
+    "note":{"type":"result","claim":"3 项","quote":"有 3 个\n条目"},
+    "expect":{"status":"incomplete"}
+  },
+  {
+    "source":"有 3 个条目",
+    "note":{"type":"result","claim":"   ","quote":"3"},
+    "expect":{"status":"incomplete"}
+  },
+  {
+    "source":"损失为 1.2e-3，阈值是 .5",
+    "note":{"type":"result","claim":"阈值 .5，损失 1.2e-3","quote":"损失为 1.2e-3，阈值是 .5"},
+    "expect":{"status":"matched","line":1}
+  }
+]

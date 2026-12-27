@@ -1,102 +1,81 @@
-# CLI Anything · Paper Card
+# PaperCard · 论文精读卡
 
-Turn paper source material into readable Chinese research cards: direct Sonnet text generation, original method figures, 16-section deep reading, and a compact 14px React/shadcn interface.
+[![PaperCard review](https://github.com/YifanLiu-AI/cli-anything-papercard/actions/workflows/review.yml/badge.svg)](https://github.com/YifanLiu-AI/cli-anything-papercard/actions/workflows/review.yml)
+[![离线核对页](docs/badges/offline.svg)](examples/Review.html)
+[![CLI 使用 Python 3.11 或更高版本](docs/badges/python.svg)](agent-harness/setup.py)
+[![封装代码 MIT](docs/badges/license.svg)](LICENSE)
 
-## Install the skill
+把论文的方法原图、关键结果和你的解读整理成中文卡片。组会上有人问「这个数字从哪儿来？」点一下笔记，就能把摘录和上下文放在一起看。
 
-```bash
-npx skills add YifanLiu-AI/cli-anything-papercard --skill cli-anything-papercard
-```
+**[下载离线练习卡](https://github.com/YifanLiu-AI/cli-anything-papercard/raw/refs/heads/main/examples/Review.html)** · [用自己的论文](#用自己的论文) · [生成带原图的完整卡片](#生成带原图的完整卡片) · [English CLI guide](agent-harness/cli_anything/papercard/README.md)
 
-The skill installation adds instructions to your AI assistant. Install the actual CLI separately:
+![虚构练习，左侧记录查找笔记的时间变化，右侧给出原文摘录和实验限制](docs/review.svg)
+
+## 先试一张卡
+
+把 [Review.html](examples/Review.html) 保存到电脑上，用浏览器打开。只需这一个文件，无需安装软件或登录。若 GitHub 显示源码，点文件右上角的 **Download raw file**。
+
+在这份虚构练习里，一次查找从 32 秒缩短到 18 秒。点第二条笔记，你会看到一个容易忽略的条件，实验没有记录建立索引的时间。第一次使用真的更省时吗？
+
+把第一条观点的 **18** 改成 **8**。页面会指出摘录里找不到这个数字。改回后，即使把「降到」写成「升到」，数字仍然能对上。比较方向和结论是否成立，留给读者对照原句判断。
+
+## 用自己的论文
+
+1. 点 **换原文**，选择 UTF-8 的 TXT 或 Markdown。已有项目可直接选 `cards/sources/论文编号/paper.txt`。
+2. 在原文的同一行内选一段文字，点 **用选中的原文做摘录**。写下你想讲的一句话，标成「原文结果」「个人解读」或「待讨论」。
+3. 点 **打印卡片** 带去组会，或 **下载批注 JSON** 继续编辑。下次先换原文，再读入批注。刷新前记得保存。
+
+文件留在浏览器里。批注包含摘录，命令行导出的核对页包含完整原文，分享前请确认授权。
+
+### 在命令行复查
+
+克隆仓库后，下面这组命令只用 Python 标准库。最后一条会在当前目录新建 `my-review.html`。
 
 ```bash
 git clone https://github.com/YifanLiu-AI/cli-anything-papercard.git
 cd cli-anything-papercard
-uv tool install ./agent-harness
-cli-anything-papercard --help
+python3 scripts/review.py examples/notes.json --source examples/example.txt --html my-review.html
 ```
 
-Python 3.11+, Node.js and npm are required. macOS and Linux are supported; project locking currently uses `fcntl`.
+你会看到 `"matched": 3`。把 [练习原文](examples/example.txt) 和 [练习批注](examples/notes.json) 换成自己的文件即可复查。详见 [批注格式、返回值和行号变更](docs/review.md)。
 
-## Generate cards
+## 生成带原图的完整卡片
+
+完整 CLI 从论文正文和你选定的方法原图生成中文卡片，附 16 节可展开的精读记录。使用 macOS 或 Linux，准备 Python 3.11+、uv、Node.js 和 npm。在仓库根目录执行下面的命令，将路径和 arXiv 编号换成自己的，先从图像列表中选出方法图。
 
 ```bash
+uv tool install ./agent-harness
 cli-anything-papercard project init ./cards
 cli-anything-papercard -p ./cards backend install
-cli-anything-papercard source inspect /path/to/paper.html
-cli-anything-papercard -p ./cards paper add /path/to/paper.html --id 2607.15275 --name RoboTTT --figure /path/to/method.png
+cli-anything-papercard source inspect ./paper.html
+cli-anything-papercard -p ./cards paper add ./paper.html --id 2607.15275 --figure-index 1
 cli-anything-papercard -p ./cards --dry-run run
+```
+
+`--figure-index 1` 表示列表中第一张图。也可用 `--figure ./method.png` 明确指定原图。导入 TXT 或 Markdown 时需要另给位图，PDF 请先提取正文和原图。传入 arXiv 编号或链接时，CLI 会联网获取 HTML。
+
+已有下载的批注？直接与这篇论文导入时保存的正文核对，无需模型。
+
+```bash
+cli-anything-papercard -p ./cards --json source check papercard-notes.json --id 2607.15275
+```
+
+**真正生成前**，请先看 [模型与渠道设置](agent-harness/cli_anything/papercard/README.md#model-credentials)。`run` 会复用有效响应，缺少文案时会把正文等材料发给你配置的模型服务，可能产生费用。确认预演结果后再执行。
+
+```bash
 cli-anything-papercard -p ./cards run
 ```
 
-`paper add` also accepts an arXiv ID or arXiv/alphaXiv link and downloads arXiv HTML. Choose the original method figure explicitly with `--figure PATH_OR_URL` or `--figure-index N`; the latter is an image-list position, not the paper's Figure number. Text input also needs an explicit original figure. PDF import is not built in: prepare reliable text with the upstream nature-paper-card tools first.
+用浏览器打开 `cards/output/论文卡片.html`，同一目录还会生成 `论文卡片.md` 和 `inline.html`。需要给 AI 助手安装[配套技能](skills/cli-anything-papercard/SKILL.md)时，另执行 `npx skills add YifanLiu-AI/cli-anything-papercard --skill cli-anything-papercard`。
 
-The result is `cards/output/论文卡片.html`, an offline, self-contained page, plus `inline.html`, Markdown and individual cards. Full original figures stay visible; the 16-section record expands on demand.
+## 参与开发
 
-## Model credentials
+| 要找的内容 | 位置 |
+| --- | --- |
+| 产品需求和使用场景 | [docs/PRD.md](docs/PRD.md) |
+| 可编辑的练习素材 | [examples/](examples/) |
+| 命令、来源处理、模型生成与核对逻辑 | [agent-harness/cli_anything/papercard/](agent-harness/cli_anything/papercard/) |
+| 核对页模板和浏览器脚本 | [resources/review/](agent-harness/cli_anything/papercard/resources/review/) |
+| 复现测试和更新样卡 | [docs/review.md](docs/review.md#开发与复现) |
 
-The CLI calls `claude-sonnet-5-5` through the Anthropic Messages protocol as a text-only LLM. It sends no tool definitions and launches no coding agent. The default named channels are `SJK`, then `SJC`; these are configuration labels, not bundled accounts or endorsed services. A compatible endpoint must actually provide the requested model.
-
-Load credentials from your private environment or secret manager:
-
-- `PAPERCARD_SJK_BASE_URL` and `PAPERCARD_SJK_API_KEY`;
-- optional `PAPERCARD_SJC_BASE_URL` and `PAPERCARD_SJC_API_KEY` for fallback.
-
-Do not place real keys in project files, repository files or command history. Alternatively, the CLI can read matching channel entries from your own CC Switch database in read-only mode. No credentials are included here. An upstream model field is a reported identity, not independent model attestation.
-
-## Commands
-
-```text
-project init / status / channels / undo / redo
-source inspect
-paper add / list / remove
-response import
-generate [--id ID] [--force]
-audit
-build
-run
-doctor
-backend install
-preview recipes / capture / latest
-repl
-```
-
-Global flags precede commands: `--project/-p`, `--json`, `--dry-run`. Failures produce nonzero exit codes. Mutations save automatically under an exclusive project lock. Undo/redo changes catalog/configuration only; it never deletes generated files or refunds API calls.
-
-`run` reuses valid responses. If an existing response no longer matches its sources/prompt, it stops rather than silently purchasing another generation; review it and explicitly use `generate --force`. Structural errors stop export. The upstream auditor's warnings remain visible. Neither schema checks nor screenshots certify scientific correctness: review claims, numbers, baselines and source locators.
-
-## Preview
-
-```bash
-cli-anything-papercard -p ./cards --json preview capture --width 728
-cli-anything-papercard -p ./cards --json preview capture --width 390 --dark
-cli-anything-papercard -p ./cards --json preview latest
-```
-
-These use real, isolated headless Chromium to check navigation, original images, 14px prose and page overflow. A CLI-Anything Preview Bundle contains PNG, offline HTML and JSON checks. Use `_manifest_path` / `_bundle_dir` to inspect it; if installed, `cli-hub previews inspect BUNDLE_DIR` is also supported. No preview server or live session is started.
-
-Set `PAPERCARD_BROWSER_EXECUTABLE` to your existing Chromium/Chrome executable, or install the Playwright-managed browser with the Python environment containing this CLI. It never attaches to your daily browser session.
-
-## Development and tests
-
-```bash
-uv venv .venv
-uv pip install --python .venv/bin/python -e './agent-harness[test]'
-CLI_ANYTHING_FORCE_INSTALLED=1 PATH="$PWD/.venv/bin:$PATH" .venv/bin/python -m pytest agent-harness/cli_anything/papercard/tests -v
-```
-
-Public tests use explicitly synthetic input, never a fabricated scientific claim, and exercise the real upstream auditor and real Node UI builder. They make no paid LLM requests. The original local workflow was additionally checked against six full papers and their actual saved Sonnet responses; that private corpus is not distributed here. Current live channel availability is not guaranteed by those past calls.
-
-## Upstream and licensing
-
-- `nature-paper-card` v1.2.0: Yuan1z0825/nature-skills, snapshot `9bd1d0823f564752f0dcc701f9bd3a0001fffdc5`; Apache-2.0. Auditor code is vendored without modification.
-- Official shadcn/ui components and Typeset: MIT; license retained under package resources.
-- CLI-Anything ReplSkin and Preview Bundle helper: upstream license retained under package resources.
-- Wrapper code: MIT. See `LICENSE` and `THIRD_PARTY_NOTICES.md`.
-
-This is an independent workflow wrapper, not an official Nature, Anthropic, Vercel or CLI-Anything product.
-
-## Version 1.1.0: reading hierarchy
-
-Insight/method uses teal, evidence blue, interpretation purple and boundaries amber, with explicit text labels. Result columns are selected by their header meaning rather than assuming the last column is positive evidence. Sparse phrase-level emphasis highlights 2–3 exact phrases per method paragraph while preserving the sentence and data. New responses may provide `card.emphasis` with three method phrase lists and up to two takeaway phrases; validation rejects text that is absent from its paragraph. Older responses remain readable, and the original six cards retain curated phrase selections. There are no left-edge colour bars or whole-paragraph bolding.
+封装代码采用 [MIT](LICENSE)。随包提供的原始审计器、界面组件及辅助工具保留[各自的许可](THIRD_PARTY_NOTICES.md)。

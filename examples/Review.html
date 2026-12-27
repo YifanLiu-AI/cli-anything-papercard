@@ -1,0 +1,514 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>PaperCard · 观点与原文</title>
+<style>
+:root {
+  color-scheme: light;
+  --ink: #152b46;
+  --muted: #52687b;
+  --line: #d9e0e2;
+  --accent: #2553ad;
+  --green: #106455;
+  --paper: #fff;
+  --serif: Georgia, "Songti SC", "Noto Serif CJK SC", serif;
+}
+* { box-sizing: border-box; }
+body { margin: 0; color: var(--ink); background: #f5f5f0; font: 15px/1.65 system-ui, sans-serif; }
+main { width: min(1160px, 94%); margin: 0 auto; }
+header, .heading, .line, .bar, .brand { display: flex; align-items: center; gap: .65rem; }
+header, .heading, .line { justify-content: space-between; }
+header, .bar, .heading, .line { flex-wrap: wrap; }
+header { border-bottom: 1px solid var(--line); padding: 20px 0; }
+.brand { font: bold 24px var(--serif); letter-spacing: -.6px; }
+.brand i { display: grid; place-content: center; width: 32px; height: 37px; border-radius: 4px 9px 4px 4px; background: var(--ink); color: white; }
+.brand small { font: 500 13px system-ui; color: var(--muted); margin-left: 4px; }
+button, input, select, textarea { color: var(--ink); font: inherit; background: white; border: 1px solid #bdcbd4; border-radius: 7px; padding: 7px 12px; }
+button, select, summary { cursor: pointer; font-size: 14px; font-weight: 550; }
+button:hover { background: #eff3ff; }
+button.solid { color: white; background: var(--accent); border-color: var(--accent); }
+button.solid:hover { background: #1a3b7c; }
+button.link { color: var(--accent); border: none; padding: .2em 0; }
+button.link:not(:hover) { background: transparent; }
+button:disabled { color: var(--muted); opacity: .6; cursor: default; }
+:focus-visible { outline: 3px solid #4979bb; outline-offset: 3px; }
+.heading { padding: 28px 0 19px; }
+.heading > div { min-width: 0; max-width: 100%; }
+.kicker { font-weight: 650; letter-spacing: .12em; font-size: 13px; color: var(--green); }
+h1, h2, h3, p { margin: 0; overflow-wrap: anywhere; }
+h1 { font: bold clamp(24px, 2.4vw, 32px)/1.4 var(--serif); margin: 6px 0 0; }
+h2 { font-size: 17px; }
+.total { display: grid; text-align: right; color: var(--muted); font-size: 13px; }
+.total strong { font: bold 32px var(--serif); color: var(--green); }
+.tip { background: #e7edf8; padding: 11px 17px; margin-bottom: 19px; border-left: 3px solid var(--accent); }
+.workbench { display: grid; grid-template-columns: minmax(0, .91fr) minmax(0, 1.09fr); gap: 19px; align-items: start; }
+.paper { background: var(--paper); border: 1px solid var(--line); border-radius: 13px; padding: 20px; min-width: 0; }
+nav { margin-top: 14px; display: grid; gap: 8px; max-height: 36vh; overflow-y: auto; }
+nav button { display: grid; grid-template-columns: 1fr auto; text-align: left; gap: 3px 8px; border-color: transparent; padding: 9px 12px; line-height: 1.55; min-width: 0; }
+nav button[aria-pressed=true] { border-color: #82a3df; background: #f2f6ff; }
+nav button:focus-visible { outline-offset: -3px; }
+nav span { color: var(--muted); font-size: 12px; }
+nav b { grid-column: 1 / -1; display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; font-size: 15px; font-weight: 550; overflow-wrap: anywhere; }
+nav strong { color: var(--green); font-size: 12px; }
+nav strong.warn { color: #934514; }
+.fields { margin-top: 16px; padding-top: 15px; border-top: 1px solid var(--line); display: grid; gap: 7px; }
+label { color: var(--muted); font-size: 14px; }
+#editIndex { font-size: 15px; font-weight: bold; color: var(--ink); }
+textarea { width: 100%; resize: vertical; }
+input[type=number] { width: 6em; }
+#titleText { width: min(22em, 70vw); }
+#status, #notice, #feedback { font-size: 14px; border-radius: 7px; margin: 15px 0 0; padding: 10px 12px; color: var(--green); background: #e3f3ed; }
+#status.warn, #notice, #feedback { color: #873506; background: #fff2e0; overflow-wrap: anywhere; }
+#candidates:not(:empty) { margin-top: 10px; }
+#source { margin: 18px 0; padding: 0 4px; overflow-y: auto; max-height: 48vh; scrollbar-gutter: stable; }
+#source p { display: grid; grid-template-columns: 2.2em 1fr; gap: 10px; padding: .5em 0; font: 17px/1.9 var(--serif); }
+#source span { white-space: pre-wrap; }
+#source small { font: 13px/2.4 ui-monospace, monospace; color: var(--muted); text-align: right; user-select: none; }
+mark { background: #ffea9d; color: #132d49; }
+.muted, details, footer { color: var(--muted); font-size: 14px; margin-top: 16px; }
+summary { color: var(--accent); }
+details p { margin-top: 8px; }
+footer { padding: 12px 0 36px; }
+#printed, #feedback { display: none; }
+@media (max-width: 770px) {
+  main { width: 92%; }
+  .workbench { grid-template-columns: minmax(0, 1fr); }
+  .total { display: flex; align-items: center; gap: 8px; }
+  .total strong { font-size: 21px; }
+  .bar { gap: .45rem; }
+  .bar button { padding: 7px 9px; }
+  .heading { padding: 16px 0; }
+  .paper { padding: 14px; }
+  #feedback:not(:empty) { display: block; }
+}
+@media print {
+  body { background: white; color: #111; font-size: 11pt; }
+  main { display: none; }
+  #printed { display: block; }
+  #printed article { break-inside: avoid; margin: 20px 0; }
+  #printed h2 { font-size: 13pt; margin: 6px 0; }
+  #printed blockquote { border-left: 2px solid #888; margin: 0; padding-left: 1em; overflow-wrap: anywhere; }
+}
+</style>
+</head>
+<body>
+<noscript>请启用 JavaScript 查看并编辑离线卡片。</noscript>
+<main>
+  <header>
+    <div class="brand"><i aria-hidden="true">P</i>PaperCard <small>离线核对</small></div>
+    <div class="bar">
+      <button id="sourceLoad">换原文</button>
+      <button id="fresh">新卡片</button>
+      <input id="sourceFile" type="file" accept=".md,.txt,text/plain,text/markdown" hidden>
+      <button id="notesLoad">读入批注</button>
+      <input id="notesFile" type="file" accept=".json,application/json" hidden>
+      <button id="print">打印卡片</button>
+      <button id="save" class="solid">下载批注 JSON</button>
+    </div>
+  </header>
+  <p id="notice" role="alert" hidden></p>
+  <section class="heading">
+    <div>
+      <div class="kicker" id="badge"></div>
+      <h1 id="title"></h1>
+      <button class="link" id="rename">编辑标题</button>
+      <div id="editTitle" hidden>
+        <input id="titleText" type="text" aria-label="标题">
+        <button id="titleOK">保存标题</button>
+      </div>
+    </div>
+    <div class="total"><strong id="count"></strong><span>条通过字面核对</span></div>
+  </section>
+  <div class="tip" id="tip">试一试，把第一条观点中的 18 改为 8，看看页面的提示。用自己的文件练习时，先点「换原文」。</div>
+  <div class="workbench">
+    <div>
+      <section class="paper">
+        <div class="line"><h2>阅读笔记</h2><button id="add" class="link">＋ 新增一条</button></div>
+        <nav id="notes" aria-label="选择批注"></nav>
+        <div class="fields">
+          <div class="line">
+            <label for="type" id="editIndex">编辑批注</label>
+            <select id="type" aria-label="批注类型">
+              <option value="result">原文结果</option>
+              <option value="analysis">个人解读</option>
+              <option value="question">待讨论</option>
+            </select>
+          </div>
+          <label for="claim">观点或问题</label>
+          <textarea id="claim" rows="2" placeholder="我想让听众记住什么？"></textarea>
+          <label for="quote">原文摘录</label>
+          <textarea id="quote" rows="2" placeholder="从原文复制一段连续的单行文字"></textarea>
+          <p id="feedback" aria-hidden="true"></p>
+          <div class="line">
+            <label for="lineNumber">行号（可留空）<input id="lineNumber" type="number" min="1" step="1"></label>
+            <button id="remove" class="link">移除本条</button>
+          </div>
+        </div>
+      </section>
+    </div>
+    <section class="paper evidence">
+      <div class="line">
+        <h2>回到原文</h2>
+        <button class="link" id="toggle">展开全文</button>
+      </div>
+      <p id="status" aria-live="polite"></p>
+      <div id="candidates" class="bar"></div>
+      <div id="source" tabindex="0" role="region" aria-label="原文与行号"></div>
+      <div class="bar"><button id="useSelection">用选中的原文做摘录</button></div>
+      <p class="muted" id="meaning"></p>
+      <details>
+        <summary>怎样用自己的论文？</summary>
+        <p>点「换原文」，选择 UTF-8 编码的 TXT 或 Markdown。也可用已有项目的 sources 目录中相应论文的 paper.txt。选中一行里的部分文字作为摘录，再写下你的理解。</p>
+        <p>本页只在浏览器中处理文件。刷新会丢失编辑，记得下载批注 JSON。下次先换原文，再读入批注。换原文会自动清空练习数据，自己的笔记会保留。点「新卡片」可清空当前笔记，沿用这份原文。批注含摘录，打印也会带上摘录。</p>
+      </details>
+    </section>
+  </div>
+  <footer>PaperCard　/　文件留在本机　·　对照条件、单位和结论方向请结合原文判断。</footer>
+</main>
+<section id="printed"></section>
+<script id="dataset" type="application/json">{"source":"虚构阅读练习｜临时索引能帮人更快找到一条笔记吗？\n任务：24 位参与者各在同一份笔记库中查找两条不同的读书摘录。\n设计：参与者轮流使用顺序翻页和临时索引，两种方式的先后次序随机分配。\n结果：顺序翻页的中位用时为 32 秒，临时索引的中位用时为 18 秒。\n限制：每人用每种方式只查找了一次，没有记录建立索引所需的时间。\n本文仅用于演示如何核对观点与摘录，所有数据均为虚构。\n","document":{"title":"临时索引能帮人更快找到一条笔记吗？","practice":true,"notes":[{"type":"result","claim":"使用临时索引，查找一条笔记的中位用时从 32 秒降到 18 秒。","quote":"顺序翻页的中位用时为 32 秒，临时索引的中位用时为 18 秒。","line":4},{"type":"analysis","claim":"本次查找更快，但把建索引的时间算进去，首次使用可能并不划算。","quote":"没有记录建立索引所需的时间。","line":5},{"type":"question","claim":"多次查找，熟悉了笔记库以后，优势还会持续吗？","quote":"每人用每种方式只查找了一次","line":5}]}}</script>
+<script>
+"use strict";
+const Review = (() => {
+  function numbers(text) {
+    const pattern = /[+−-]?(?:[0-9]+(?:,[0-9]{3})*(?:\.[0-9]+)?|\.[0-9]+)(?:[eE][+-]?[0-9]+)?[%％]?/g;
+    return (text.match(pattern) || []).map(s => s.replace("−", "-").replace("％", "%"));
+  }
+
+  function validate(doc) {
+    if (!doc || typeof doc.title !== "string" || !doc.title.trim()) {
+      throw new Error("请填写卡片标题 title。");
+    }
+    if ("practice" in doc && typeof doc.practice !== "boolean") {
+      throw new Error("practice 应为布尔值。");
+    }
+    if (!Array.isArray(doc.notes) || !doc.notes.length) {
+      throw new Error("notes 至少需要一条批注。");
+    }
+    doc.notes.forEach((note, i) => {
+      if (!note || !["result", "analysis", "question"].includes(note.type) ||
+          typeof note.quote !== "string" || typeof note.claim !== "string" ||
+          ("line" in note && (!Number.isSafeInteger(note.line) || note.line < 1))) {
+        throw new Error(`第 ${i + 1} 条批注格式有误，请检查 type、claim、quote 和 line。`);
+      }
+    });
+  }
+
+  function check(lines, note) {
+    const claim = note.claim.trim(), quote = note.quote.trim();
+    if (!claim || !quote || /[\r\n]/.test(quote)) return {status: "incomplete"};
+    const hits = [];
+    lines.forEach((text, i) => { if (text.includes(quote)) hits.push(i + 1); });
+    if (!hits.length) return {status: "missing"};
+    if (note.line !== undefined && !hits.includes(note.line)) {
+      return {status: "moved", candidates: hits.slice(0, 5)};
+    }
+    if (note.line === undefined && hits.length > 1) {
+      return {status: "ambiguous", candidates: hits.slice(0, 5)};
+    }
+    const line = note.line || hits[0];
+    if (note.type === "result") {
+      const evidence = new Set(numbers(quote));
+      const absent = [...new Set(numbers(claim).filter(s => !evidence.has(s)))];
+      if (absent.length) return {status: "numbers", line, absent};
+    }
+    return {status: "matched", line};
+  }
+
+  return {validate, check};
+})();
+if (typeof module !== "undefined") module.exports = Review;
+
+(() => {
+  "use strict";
+  const $ = id => document.getElementById(id);
+  const element = (tag, text) => {
+    const el = document.createElement(tag);
+    if (text !== undefined) el.textContent = text;
+    return el;
+  };
+  const labels = {result: "原文结果", analysis: "个人解读", question: "待讨论"};
+  const blank = () => ({type: "result", claim: "", quote: ""});
+  const initial = JSON.parse($("dataset").textContent);
+  let doc = initial.document, lines = initial.source.split(/\r\n?|\n/);
+  let selected = 0, full = false, dirty = false, results = [];
+  const current = () => doc.notes[selected];
+  const notify = text => {
+    $("notice").textContent = text;
+    $("notice").hidden = !text;
+  };
+  const noteButton = (note, index) => {
+    const button = element("button");
+    button.append(element("span", String(index + 1).padStart(2, "0") + "　" + labels[note.type]),
+      element("strong"), element("b", note.claim || "写下第一个观点"));
+    button.onclick = () => {
+      selected = index;
+      full = false;
+      display();
+    };
+    return button;
+  };
+
+  function explain(result) {
+    switch (result.status) {
+      case "invalid": return "请填写从 1 开始的整数行号，或清空行号。";
+      case "matched": return "第 " + result.line + " 行找到了摘录。" +
+        (current().type === "result" ? "观点中的数字都能在摘录里找到。" : "这条是你的" + labels[current().type] + "。");
+      case "incomplete": return "写下观点，再从原文同一行摘录一段连续文字。";
+      case "missing": return "没有找到这段摘录，请检查标点、空格和原文版本。";
+      case "ambiguous": return "有多行包含这段话。请核对上下文后选择行号。";
+      case "moved": return "指定行中没有这段话。请核对下面的位置。";
+      case "numbers": return "摘录中找不到这些数字：" + result.absent.join("、") + "。请核对第 " + result.line + " 行。";
+    }
+  }
+
+  // Preserve text selections and scroll position while the user edits the claim.
+  let previousView;
+  function showSource(result) {
+    const panel = $("source");
+    const oldScroll = panel.scrollTop;
+    const anchor = result.line || result.candidates?.[0];
+    const quote = current().quote.trim();
+    if (previousView && previousView.lines === lines && previousView.anchor === anchor &&
+        previousView.full === full && previousView.quote === quote) return;
+    previousView = {lines, anchor, full, quote};
+    const start = !full && anchor ? Math.max(0, anchor - 3) : 0;
+    const end = !full && anchor ? Math.min(lines.length, anchor + 2) : lines.length;
+    const fragment = document.createDocumentFragment();
+    let mark;
+    for (let i = start; i < end; i++) {
+      const row = element("p");
+      const text = element("span");
+      text.dataset.line = i + 1;
+      const pos = anchor === i + 1 ? lines[i].indexOf(quote) : -1;
+      if (pos >= 0) {
+        mark = element("mark", quote);
+        text.append(lines[i].slice(0, pos), mark, lines[i].slice(pos + quote.length));
+      } else text.textContent = lines[i];
+      row.append(element("small", i + 1), text);
+      fragment.append(row);
+    }
+    panel.replaceChildren(fragment);
+    panel.scrollTop = oldScroll;
+    if (mark) {
+      const bounds = panel.getBoundingClientRect(), pos = mark.getBoundingClientRect();
+      panel.scrollTop += pos.top - bounds.top - Math.max(0, (panel.clientHeight - pos.height) / 2);
+    }
+    $("toggle").hidden = !anchor || lines.length <= 5;
+    $("toggle").textContent = full ? "只看上下文" : "展开全文";
+  }
+
+  function paint() {
+    const matched = results.filter(r => r.status === "matched").length;
+    $("count").textContent = matched + " / " + results.length;
+    const result = results[selected];
+    const row = $("notes").children[selected];
+    row.children[0].textContent = String(selected + 1).padStart(2, "0") + "　" + labels[current().type];
+    row.children[2].textContent = current().claim || "写下你的观点";
+    results.forEach((r, i) => {
+      const button = $("notes").children[i];
+      button.setAttribute("aria-pressed", i === selected ? "true" : "false");
+      const marker = button.children[1];
+      marker.className = r.status === "matched" ? "" : "warn";
+      marker.textContent = r.status === "matched" ? "第 " + r.line + " 行" : "待核对";
+    });
+    $("status").textContent = explain(result);
+    $("status").className = result.status === "matched" ? "" : "warn";
+    $("feedback").textContent = result.status === "matched" ? "" : explain(result);
+    $("meaning").textContent = current().type === "result"
+      ? "只对照摘录和数字写法。即使数字相同，也要检查条件、单位和比较方向。"
+      : "解读和问题仅定位摘录，不核对其中的数字。请确认读者能分清作者原意和你的推断。";
+    $("candidates").replaceChildren(...(result.candidates || []).map(n => {
+      const button = element("button", "定位到第 " + n + " 行");
+      button.onclick = () => { $("lineNumber").value = n; edit(); };
+      return button;
+    }));
+    showSource(result);
+  }
+
+  function updateTitle() {
+    $("title").textContent = doc.title;
+    document.title = doc.title + " · PaperCard";
+    $("badge").textContent = doc.practice ? "阅读练习　/　虚构数据" : "我的精读卡";
+    $("tip").hidden = doc !== initial.document || !doc.practice;
+  }
+
+  function display() {
+    updateTitle();
+    $("type").value = current().type;
+    $("claim").value = current().claim;
+    $("quote").value = current().quote;
+    $("lineNumber").value = current().line ?? "";
+    $("remove").disabled = doc.notes.length < 2;
+    $("editIndex").textContent = "编辑第 " + (selected + 1) + " 条";
+    if ($("notes").children.length !== doc.notes.length) {
+      $("notes").replaceChildren(...doc.notes.map(noteButton));
+    }
+    results = doc.notes.map(note =>
+      note.line !== undefined && (!Number.isSafeInteger(note.line) || note.line < 1)
+        ? {status: "invalid"} : Review.check(lines, note));
+    paint();
+  }
+
+  function edit() {
+    dirty = true;
+    notify("");
+    const input = $("lineNumber");
+    const note = current();
+    note.type = $("type").value;
+    note.claim = $("claim").value;
+    note.quote = $("quote").value;
+    if (input.value === "" && !input.validity.badInput) delete note.line;
+    else note.line = input.valueAsNumber;
+    if (note.line !== undefined && (!input.validity.valid || !Number.isSafeInteger(note.line))) {
+      results[selected] = {status: "invalid"};
+    } else {
+      results[selected] = Review.check(lines, note);
+    }
+    paint();
+  }
+  for (const id of ["claim", "quote", "lineNumber", "type"]) $(id).oninput = edit;
+  $("toggle").onclick = () => { full = !full; showSource(results[selected]); };
+  $("add").onclick = () => {
+    doc.notes.push(blank());
+    selected = doc.notes.length - 1;
+    dirty = true;
+    display();
+    $("notes").scrollTop = $("notes").scrollHeight;
+    $("claim").focus();
+  };
+  $("remove").onclick = () => {
+    if (doc.notes.length < 2 || !confirm("移除当前批注？")) return;
+    doc.notes.splice(selected, 1);
+    selected = Math.min(selected, doc.notes.length - 1);
+    dirty = true;
+    display();
+  };
+  $("useSelection").onmousedown = event => event.preventDefault();
+  $("useSelection").onclick = () => {
+    const selection = window.getSelection();
+    const lineOf = node => (node?.nodeType === 1 ? node : node?.parentElement)?.closest("[data-line]");
+    const line = lineOf(selection.anchorNode);
+    if (!line || line !== lineOf(selection.focusNode) || !selection.toString().trim()) {
+      $("feedback").textContent = $("status").textContent = "请先在原文中选中同一行内的一段文字。";
+      $("status").className = "warn";
+      return;
+    }
+    $("quote").value = selection.toString().trim();
+    $("lineNumber").value = line.dataset.line;
+    full = false;
+    edit();
+  };
+  $("rename").onclick = () => {
+    $("editTitle").hidden = false;
+    $("titleText").value = doc.title;
+    $("titleText").focus();
+  };
+  $("titleOK").onclick = () => {
+    const title = $("titleText").value.trim();
+    if (!title) return notify("标题不能为空。");
+    doc.title = title;
+    dirty = true;
+    $("editTitle").hidden = true;
+    updateTitle();
+    notify("");
+  };
+  $("titleText").onkeydown = e => { if (e.key === "Enter") $("titleOK").click(); };
+
+  function openFile(prefix, apply) {
+    const input = $(prefix + "File");
+    $(prefix + "Load").onclick = () => input.click();
+    input.onchange = async () => {
+      const file = input.files[0];
+      if (!file) return;
+      input.value = "";
+      try {
+        const text = new TextDecoder("utf-8", {fatal: true}).decode(await file.arrayBuffer());
+        if (!text.trim()) throw new Error("文件为空，请换一份。");
+        if (!apply(text, file.name)) return;
+        notify("");
+        $("notes").replaceChildren();
+        $("editTitle").hidden = true;
+        selected = 0;
+        full = false;
+        display();
+      } catch (error) {
+        notify(error instanceof SyntaxError ? "无法解析批注 JSON，请检查文件格式。" :
+          error instanceof TypeError ? "请使用 UTF-8 编码的文本文件。" : error.message);
+      }
+    };
+  }
+
+  let sourceName = doc.title;
+  $("fresh").onclick = () => {
+    if (!confirm("清空当前笔记并沿用这份原文？如需保留笔记，请先下载批注。")) return;
+    doc = {title: sourceName, notes: [blank()], practice: !!doc.practice};
+    dirty = true;
+    selected = 0;
+    full = false;
+    $("editTitle").hidden = true;
+    notify("");
+    display();
+  };
+  openFile("source", (text, name) => {
+    if (doc.practice) {
+      if (dirty && !confirm("换原文会清空练习笔记，继续吗？")) return false;
+      doc = {title: name, notes: [blank()]};
+      dirty = false;
+    }
+    sourceName = name;
+    lines = text.split(/\r\n?|\n/);
+    return true;
+  });
+  openFile("notes", text => {
+    const imported = JSON.parse(text);
+    Review.validate(imported);
+    if (dirty && !confirm("当前编辑尚未下载，确定替换批注吗？")) return false;
+    doc = imported;
+    dirty = false;
+    return true;
+  });
+  $("save").onclick = () => {
+    try { Review.validate(doc); } catch (error) { notify(error.message); return; }
+    const text = JSON.stringify(doc, null, 2) + "\n";
+    const blob = new Blob([text], {type: "application/json"});
+    const link = element("a");
+    link.href = URL.createObjectURL(blob);
+    link.download = "papercard-notes.json";
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(link.href), 30000);
+    dirty = false;
+    notify("");
+  };
+
+  function printCard() {
+    const output = $("printed");
+    output.replaceChildren(element("p", "PaperCard　/　" + $("badge").textContent), element("h1", doc.title));
+    doc.notes.forEach((note, i) => {
+      const article = element("article"), r = results[i];
+      article.append(
+        element("p", String(i + 1) + "　" + labels[note.type] + "　" +
+          (r.line ? "第 " + r.line + " 行　" : "") + (r.status === "matched" ? "摘录已定位" : "待核对")),
+        element("h2", note.claim || "（未填写）"),
+        element("blockquote", note.quote || "（未摘录）")
+      );
+      output.append(article);
+    });
+    output.append(element("p", "字面核对只帮助定位摘录和查看结果中的数字，解读与问题属于读者笔记。"));
+  }
+  $("print").onclick = () => { printCard(); window.print(); };
+  window.addEventListener("beforeprint", printCard);
+  window.addEventListener("beforeunload", event => {
+    if (!dirty) return;
+    event.preventDefault();
+    event.returnValue = true;
+  });
+  Review.validate(doc);
+  display();
+})();
+</script>
+</body>
+</html>

@@ -60,6 +60,7 @@ Global flags precede commands: `--project/-p DIR`, `--json`, `--dry-run`. JSON c
 | `project channels SJK SJC` | Explicit channel attempt order |
 | `project undo` / `project redo` | Catalog/config changes only; never delete artifacts or reverse fees |
 | `source inspect FILE` | Local HTML structure, captions and image list |
+| `source check NOTES (--source FILE or --id ID) [--html NEW.html]` | Offline check against a local text file or an imported paper. A new HTML report includes the full source. |
 | `paper add SOURCE ...` / `paper list` / `paper remove ID` | Manage source catalog; removing keeps files |
 | `response import ID FILE.json` | Import existing model JSON with truthful provenance |
 | `generate [--id ID] [--force]` | Text-only Sonnet generation; reuse valid responses |
@@ -91,3 +92,15 @@ Consumer: open the artifact HTML directly, or use `cli-hub previews inspect BUND
 Review the paper's numeric results, denominators, figure choice, baseline fairness, training/inference distinction and author limitations. The auditor checks structure and locators, not truth; keep source-bundle and keyword warnings visible. Record missing materials instead of filling them speculatively. Research candidates need a falsifiable hypothesis, controls and failure modes; novelty remains unverified without a separate search.
 
 Repository documentation and license notices: `https://github.com/YifanLiu-AI/cli-anything-papercard`.
+
+
+## Reviewing existing notes offline
+
+For a reading group that wants to verify quotes without calling a model, use
+`cli-anything-papercard -p cards --json source check notes.json --id PAPER_ID`.
+Use `--source paper.txt` instead of `--id` for standalone text. The JSON has
+a `title` and a `notes` array. Each row contains `type` (result, analysis or
+question), `claim`, an exact one-line `quote` and an optional one-based `line`.
+Read each flagged row. Only result rows check numeric tokens. Always review
+units, direction and interpretation yourself. Keep these notes separate from
+model responses. Ask before sharing a report containing the source.
