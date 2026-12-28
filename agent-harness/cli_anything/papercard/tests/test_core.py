@@ -64,9 +64,11 @@ def test_html_inventory():
     assert result['figures'][0]['url'] == 'file:///example/method.png'
 
 
-def test_actual_backend_with_synthetic_input(tmp_path):
+@pytest.fixture(scope="module")
+def built_card(tmp_path_factory):
     """Not a model-science test: explicitly synthetic prose through real renderer/auditor."""
     from PIL import Image
+    tmp_path = tmp_path_factory.mktemp("论文卡片")
     root = tmp_path / 'project'
     args = ['project', 'init', root]
     node = os.environ.get('PAPERCARD_TEST_NODE_ROOT')
@@ -99,6 +101,24 @@ def test_actual_backend_with_synthetic_input(tmp_path):
     output = root / 'output'
     assert 'data:image/png;base64,' in (output / '论文卡片.html').read_text()
     assert (output / 'cards' / (ident + '.md')).is_file()
+    with pytest.raises(ValueError):
+        broken = dict(card)
+        broken['rows'] = [['mismatched']]
+        generation.validate({'card': broken, 'full': {'primary': 'methods', 'sections': sections}}, item)
+    return root, output, ident
+
+
+def test_actual_backend_render(built_card):
+    """Build the standalone HTML and Markdown before opening a browser."""
+    _, output, ident = built_card
+    assert (output / '论文卡片.html').stat().st_size > 10_000
+    markdown = (output / 'cards' / (ident + '.md')).read_text(encoding='utf-8')
+    assert 'Synthetic fixture' in markdown
+    assert 'No scientific result' in markdown
+
+
+def test_actual_backend_with_synthetic_input(built_card):
+    root, output, ident = built_card
     from playwright.sync_api import sync_playwright
     from cli_anything.papercard.utils.papercard_backend import browser_executable
     with sync_playwright() as pw:
@@ -110,10 +130,6 @@ def test_actual_backend_with_synthetic_input(tmp_path):
         assert page.locator('.method li p').first.text_content()=='Synthetic text.'
         assert page.locator('[data-cell-role=neutral]').count()>0
         browser.close()
-    with pytest.raises(ValueError):
-        broken = dict(card)
-        broken['rows'] = [['mismatched']]
-        generation.validate({'card': broken, 'full': {'primary': 'methods', 'sections': sections}}, item)
     for width, dark in [(728, False), (390, True)]:
         args = ['-p', root, 'preview', 'capture', '--width', width]
         if dark:

@@ -1,81 +1,116 @@
 # PaperCard · 论文精读卡
 
-[![PaperCard review](https://github.com/YifanLiu-AI/cli-anything-papercard/actions/workflows/review.yml/badge.svg)](https://github.com/YifanLiu-AI/cli-anything-papercard/actions/workflows/review.yml)
-[![离线核对页](docs/badges/offline.svg)](examples/Review.html)
-[![CLI 使用 Python 3.11 或更高版本](docs/badges/python.svg)](agent-harness/setup.py)
-[![封装代码 MIT](docs/badges/license.svg)](LICENSE)
+[![PaperCard tests](https://github.com/YifanLiu-AI/cli-anything-papercard/actions/workflows/review.yml/badge.svg)](https://github.com/YifanLiu-AI/cli-anything-papercard/actions/workflows/review.yml)
+[![Python 3.11+](docs/badges/python.svg)](agent-harness/setup.py)
+[![MIT](docs/badges/license.svg)](LICENSE)
 
-把论文的方法原图、关键结果和你的解读整理成中文卡片。组会上有人问「这个数字从哪儿来？」点一下笔记，就能把摘录和上下文放在一起看。
+把一篇论文或一组论文做成可离线翻阅的中文卡片。**先看方法原图、三步讲解和实验对照表，再展开 16 节精读。** 组会上可以直接翻页讲，写笔记时可以回到 Markdown，沿着图号、表号和章节找原文。
 
-**[下载离线练习卡](https://github.com/YifanLiu-AI/cli-anything-papercard/raw/refs/heads/main/examples/Review.html)** · [用自己的论文](#用自己的论文) · [生成带原图的完整卡片](#生成带原图的完整卡片) · [English CLI guide](agent-harness/cli_anything/papercard/README.md)
+[English guide](agent-harness/cli_anything/papercard/README.md) · [给 AI 助手的技能](skills/cli-anything-papercard/SKILL.md) · [产品说明](docs/PRD.md) · [复现与测试](docs/reproduce.md)
 
-![虚构练习，左侧记录查找笔记的时间变化，右侧给出原文摘录和实验限制](docs/review.svg)
+## 一张卡里有什么
 
-## 先试一张卡
+| 想弄清的问题 | 卡片里看哪里 |
+| --- | --- |
+| 解决的是什么问题？ | 一句话结论、实际困难和论文里的例子 |
+| 方法到底怎么跑？ | 三段方法拆解和你选定的完整原图。第 07–09 节展开输入、输出、模块和必要公式 |
+| 结果是和谁比的？ | 对照表、指标解释和图表出处。第 10 节逐项看基线、数据、预算和实验条件 |
+| 结论能用到哪儿？ | 第 11–16 节分别讲结果含义、作者承认的局限、读者分析、迁移思路和待验证的研究设想 |
 
-把 [Review.html](examples/Review.html) 保存到电脑上，用浏览器打开。只需这一个文件，无需安装软件或登录。若 GitHub 显示源码，点文件右上角的 **Download raw file**。
+## 安装
 
-在这份虚构练习里，一次查找从 32 秒缩短到 18 秒。点第二条笔记，你会看到一个容易忽略的条件，实验没有记录建立索引的时间。第一次使用真的更省时吗？
-
-把第一条观点的 **18** 改成 **8**。页面会指出摘录里找不到这个数字。改回后，即使把「降到」写成「升到」，数字仍然能对上。比较方向和结论是否成立，留给读者对照原句判断。
-
-## 用自己的论文
-
-1. 点 **换原文**，选择 UTF-8 的 TXT 或 Markdown。已有项目可直接选 `cards/sources/论文编号/paper.txt`。
-2. 在原文的同一行内选一段文字，点 **用选中的原文做摘录**。写下你想讲的一句话，标成「原文结果」「个人解读」或「待讨论」。
-3. 点 **打印卡片** 带去组会，或 **下载批注 JSON** 继续编辑。下次先换原文，再读入批注。刷新前记得保存。
-
-文件留在浏览器里。批注包含摘录，命令行导出的核对页包含完整原文，分享前请确认授权。
-
-### 在命令行复查
-
-克隆仓库后，下面这组命令只用 Python 标准库。最后一条会在当前目录新建 `my-review.html`。
+在 macOS 或 Linux 上准备好 uv、Python 3.11+、Node.js 和 npm。首次安装需要联网，下面用 Python 3.12 和仓库锁定的依赖版本。
 
 ```bash
 git clone https://github.com/YifanLiu-AI/cli-anything-papercard.git
 cd cli-anything-papercard
-python3 scripts/review.py examples/notes.json --source examples/example.txt --html my-review.html
+uv tool install --python 3.12 -c requirements.lock ./agent-harness
+cli-anything-papercard --help
 ```
 
-你会看到 `"matched": 3`。把 [练习原文](examples/example.txt) 和 [练习批注](examples/notes.json) 换成自己的文件即可复查。详见 [批注格式、返回值和行号变更](docs/review.md)。
-
-## 生成带原图的完整卡片
-
-完整 CLI 从论文正文和你选定的方法原图生成中文卡片，附 16 节可展开的精读记录。使用 macOS 或 Linux，准备 Python 3.11+、uv、Node.js 和 npm。在仓库根目录执行下面的命令，将路径和 arXiv 编号换成自己的，先从图像列表中选出方法图。
+如果希望助手替你操作 CLI，再安装配套的技能说明。
 
 ```bash
-uv tool install ./agent-harness
+npx skills add YifanLiu-AI/cli-anything-papercard --skill cli-anything-papercard
+```
+
+## 做第一张卡
+
+### 1. 建一个论文集，先看看原文里有哪些图
+
+把论文的 HTML 和它引用的图片放在一起。以 `paper.html` 为例，最后一条命令会列出标题、章节、原图、图注、表格和公式。
+
+```bash
 cli-anything-papercard project init ./cards
 cli-anything-papercard -p ./cards backend install
-cli-anything-papercard source inspect ./paper.html
-cli-anything-papercard -p ./cards paper add ./paper.html --id 2607.15275 --figure-index 1
-cli-anything-papercard -p ./cards --dry-run run
+cli-anything-papercard --json source inspect ./paper.html
 ```
 
-`--figure-index 1` 表示列表中第一张图。也可用 `--figure ./method.png` 明确指定原图。导入 TXT 或 Markdown 时需要另给位图，PDF 请先提取正文和原图。传入 arXiv 编号或链接时，CLI 会联网获取 HTML。
+构建工具用项目自带的 [package-lock.json](agent-harness/cli_anything/papercard/resources/package-lock.json) 安装在独立目录。已有兼容环境时，可以在初始化项目时加 `--node-root 路径`。
 
-已有下载的批注？直接与这篇论文导入时保存的正文核对，无需模型。
+### 2. 选定方法图并导入
+
+把下面的编号、版本和图像序号换成你的论文信息。`--figure-index 2` 取上一步 `figures` 列表中的第二张图片。一个 Figure 可能包含多张图，选图时请对照 `caption` 和 `url`。
 
 ```bash
-cli-anything-papercard -p ./cards --json source check papercard-notes.json --id 2607.15275
+cli-anything-papercard -p ./cards paper add ./paper.html --id 2607.15275 --version v1 --figure-index 2
+cli-anything-papercard -p ./cards paper list
+cli-anything-papercard -p ./cards --json --dry-run run
 ```
 
-**真正生成前**，请先看 [模型与渠道设置](agent-harness/cli_anything/papercard/README.md#model-credentials)。`run` 会复用有效响应，缺少文案时会把正文等材料发给你配置的模型服务，可能产生费用。确认预演结果后再执行。
+也可以换下面任一种来源。每篇论文只需执行一次 `paper add`。
+
+| 手头有什么 | 如何导入 |
+| --- | --- |
+| arXiv 编号、arXiv 或 alphaXiv 链接 | 把 `./paper.html` 换成编号或链接，省略 `--id`。CLI 会下载对应版本的 arXiv HTML。可用 `--figure ./method.png` 指定已保存的原图 |
+| 本地 HTML 和单独保存的图 | 用 `--figure ./method.png` 或原图 URL 代替 `--figure-index`。程序会把位图转为 PNG，保留整幅图 |
+| TXT 或 Markdown | 指定 `--id` 和 `--figure`。可用 `--name` 补充题名、`--tag` 标记论文方向 |
+| PDF | 先用随仓库提供的 [prepare_paper.py](agent-harness/cli_anything/papercard/resources/nature-paper-card/scripts/prepare_paper.py) 等工具提取正文，核对文本并另存原图，再按文本方式导入 |
+
+在 `cards/sources/编号/` 可以核对正文 `paper.txt`、原图 `figure.png`、图注 `figure.json` 和证据清单 `inventory.json`。HTML 表格里的单元格会按行保留在 `table_rows`，便于对照表头、单位和基线。图片里的数值仍要看原图。
+
+### 3. 生成、审计、导出
+
+预演里的 `call` 表示需要模型生成，`reuse` 表示已有匹配结果。生成通过 Messages API 调用 `claude-sonnet-5-5`，提交论文正文、图注和证据清单。原图文件留在本地，导出时再嵌入卡片。
+
+使用你有权访问的模型服务，在私密环境里配置 `PAPERCARD_SJK_BASE_URL` 和 `PAPERCARD_SJK_API_KEY`。如果需要备用渠道，再配置对应的 `PAPERCARD_SJC_*` 变量。[渠道和凭据说明](agent-harness/cli_anything/papercard/README.md#model-credentials)
+
+已有符合[格式约定](agent-harness/cli_anything/papercard/resources/prompt.md)的模型结果时，先运行 `cli-anything-papercard -p ./cards response import 2607.15275 ./response.json`，再预演确认 `reuse`。确认所有待生成的论文都允许上传并接受相应费用后执行下面的命令。
 
 ```bash
 cli-anything-papercard -p ./cards run
 ```
 
-用浏览器打开 `cards/output/论文卡片.html`，同一目录还会生成 `论文卡片.md` 和 `inline.html`。需要给 AI 助手安装[配套技能](skills/cli-anything-papercard/SKILL.md)时，另执行 `npx skills add YifanLiu-AI/cli-anything-papercard --skill cli-anything-papercard`。
+打开 **`cards/output/论文卡片.html`** 即可阅读。继续添加其他论文，再执行 `run`，原有的有效文案会被复用。如果输入或提示词变了，先检查差异，再决定是否用 `generate --id 编号 --force` 重新付费生成。
 
-## 参与开发
+```text
+cards/
+├── project.json             论文目录、版本、配置和变更历史
+├── sources/                 原始材料、方法图与证据清单
+├── responses/               逐篇文案和来源记录
+├── audits/                  逐篇结构与出处审计报告
+└── output/
+    ├── 论文卡片.html         可单独分享的离线页面
+    ├── inline.html          沿用宿主主题的页面
+    ├── 论文卡片.md           合并的 Markdown
+    ├── cards/               每篇一份 Markdown
+    └── provenance.json      本次构建使用的文案来源
+```
 
-| 要找的内容 | 位置 |
+分享 Markdown 时请一起带上 `output/` 下的 PNG，保留相对路径。结构审计通过后，仍请对照原文检查实验条件、数字和解释。
+
+## 常用操作
+
+全局参数 `-p`、`--json`、`--dry-run` 放在子命令前。运行 `cli-anything-papercard repl` 可进入交互模式。
+
+| 工作 | 命令 |
 | --- | --- |
-| 产品需求和使用场景 | [docs/PRD.md](docs/PRD.md) |
-| 可编辑的练习素材 | [examples/](examples/) |
-| 命令、来源处理、模型生成与核对逻辑 | [agent-harness/cli_anything/papercard/](agent-harness/cli_anything/papercard/) |
-| 核对页模板和浏览器脚本 | [resources/review/](agent-harness/cli_anything/papercard/resources/review/) |
-| 复现测试和更新样卡 | [docs/review.md](docs/review.md#开发与复现) |
+| 查看项目、配置渠道或撤销目录变动 | `project status`、`project channels SJK SJC`、`project undo`、`project redo` |
+| 查看和移除目录项，保留磁盘文件 | `paper list`、`paper remove 编号` |
+| 分步生成、审计和构建 | `generate --id 编号`、`audit`、`build` |
+| 检查构建环境 | `doctor`、`backend install` |
+| 检查桌面和手机排版 | `preview recipes`、`preview capture --width 390 --dark`、`preview latest`，需要 Chromium |
 
-封装代码采用 [MIT](LICENSE)。随包提供的原始审计器、界面组件及辅助工具保留[各自的许可](THIRD_PARTY_NOTICES.md)。
+想逐条核对自己的批注，可以用 `source check` 或打开附带的[离线练习页](examples/Review.html)。[批注格式和用法](docs/review.md)
+
+[CLI 源码](agent-harness/cli_anything/papercard/) · [模型写作要求](agent-harness/cli_anything/papercard/resources/prompt.md) · [审计器](agent-harness/cli_anything/papercard/resources/nature-paper-card/) · [MIT](LICENSE) · [第三方许可](THIRD_PARTY_NOTICES.md)

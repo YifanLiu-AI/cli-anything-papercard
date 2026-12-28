@@ -1,5 +1,6 @@
 import fs from 'node:fs';import path from 'node:path';import {createRequire} from 'node:module';import {execFileSync} from 'node:child_process';
-const resources=path.dirname(new URL(import.meta.url).pathname),p=path.resolve(process.argv[2]),base=path.resolve(process.argv[3]),ui=path.join(resources,'ui'),require=createRequire(path.join(base,'package.json')),esbuild=require('esbuild');
+import {fileURLToPath} from 'node:url';
+const resources=path.dirname(fileURLToPath(import.meta.url)),p=path.resolve(process.argv[2]),base=path.resolve(process.argv[3]),ui=path.join(resources,'ui'),require=createRequire(path.join(base,'package.json')),esbuild=require('esbuild');
 await esbuild.build({entryPoints:[path.join(p,'src/cards.tsx')],outfile:path.join(p,'cards.js'),bundle:true,minify:true,format:'iife',platform:'browser',jsx:'automatic',alias:{'@vendor':ui,cn:path.join(resources,'cn.ts')},nodePaths:[path.join(base,'node_modules')],define:{'process.env.NODE_ENV':'"production"'},logLevel:'warning'});
 const tw=fs.readFileSync(path.join(resources,'tailwind.css'),'utf8').replace('@import "tailwindcss" source(none);','@import "'+path.join(base,'node_modules/tailwindcss')+'" source(none);').replace('../vendor/typeset.css',path.join(ui,'typeset.css')).replace('../vendor/*.tsx',path.join(ui,'*.tsx')).replace('./*.tsx',path.join(p,'src/*.tsx'));
 fs.writeFileSync(path.join(p,'src/tailwind.css'),tw);

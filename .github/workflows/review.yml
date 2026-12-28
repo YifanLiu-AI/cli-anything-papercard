@@ -1,4 +1,4 @@
-name: PaperCard review
+name: PaperCard build and review
 
 on:
   push:
@@ -34,3 +34,14 @@ jobs:
         run: python -m pip install -r requirements.lock
       - name: Exercise project import and the CLI without model calls or a browser
         run: python -B -m pytest -q agent-harness/cli_anything/papercard/tests -k "not actual_backend"
+      - name: Build an offline card with the original auditor and the locked JS renderer
+        env:
+          CLI_ANYTHING_FORCE_INSTALLED: "1"
+          PYTHONPATH: ""
+        run: |
+          python -m pip install --no-deps ./agent-harness
+          export PAPERCARD_TEST_NODE_ROOT="$RUNNER_TEMP/renderer"
+          mkdir -p "$PAPERCARD_TEST_NODE_ROOT"
+          cp agent-harness/cli_anything/papercard/resources/package*.json "$PAPERCARD_TEST_NODE_ROOT/"
+          npm ci --prefix "$PAPERCARD_TEST_NODE_ROOT" --no-fund --no-audit --ignore-scripts
+          python -m pytest -q agent-harness/cli_anything/papercard/tests/test_core.py::test_actual_backend_render

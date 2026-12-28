@@ -2,40 +2,26 @@
 
 Turn paper source material into readable Chinese research cards: direct Sonnet text generation, original method figures, 16-section deep reading, and a compact 14px React/shadcn interface.
 
-## Install the skill
-
-```bash
-npx skills add YifanLiu-AI/cli-anything-papercard --skill cli-anything-papercard
-```
-
-The skill installation adds instructions to your AI assistant. Install the actual CLI separately:
+## Install the CLI and optional skill
 
 ```bash
 git clone https://github.com/YifanLiu-AI/cli-anything-papercard.git
 cd cli-anything-papercard
-uv tool install ./agent-harness
+uv tool install --python 3.12 -c requirements.lock ./agent-harness
 cli-anything-papercard --help
 ```
 
 Python 3.11+, Node.js and npm are required. macOS and Linux are supported; project locking currently uses `fcntl`.
 
-## Check reading notes offline
-
-Open the repository's `examples/Review.html` in a browser to try an editable
-practice card with synthetic data. You can also check quotations and the
-numbers in a result against a local text file. From the repository root:
+If you use an agent, install the skill instructions separately.
 
 ```bash
-cli-anything-papercard --json source check examples/notes.json --source examples/example.txt
-cli-anything-papercard --json source check examples/notes.json --source examples/example.txt --html my-review.html
+npx skills add YifanLiu-AI/cli-anything-papercard --skill cli-anything-papercard
 ```
 
-For a paper already in your project, use `-p ./cards` and replace `--source PATH`
-with `--id ID`. The optional report contains the full source. Review each quote,
-its interpretation and units yourself. This local step is independent of model
-responses, the renderer and paid generation.
-
 ## Generate cards
+
+Choose the paper and original method image first. Replace the example paths, ID and title with your own. Inspect the dry run before using the [configured model service](#model-credentials). A `call` plan sends paper text, structural evidence and the figure caption to the service and may incur charges. The image file is embedded locally at export.
 
 ```bash
 cli-anything-papercard project init ./cards
@@ -47,6 +33,10 @@ cli-anything-papercard -p ./cards run
 ```
 
 `paper add` also accepts an arXiv ID or arXiv/alphaXiv link and downloads arXiv HTML. Choose the original method figure explicitly with `--figure PATH_OR_URL` or `--figure-index N`; the latter is an image-list position, not the paper's Figure number. Text input also needs an explicit original figure. PDF import is not built in: prepare reliable text with the upstream nature-paper-card tools first.
+
+Inspect `cards/sources/ID/inventory.json` for headings, captions, table rows and equations. The rows preserve text in HTML cell order. Use the original paper to interpret merged cells and check units. A versioned arXiv or alphaXiv URL preserves its revision when fetching the paper. For local material, supply `--version` if needed.
+
+If you already have a compatible response, run `cli-anything-papercard -p ./cards response import ID response.json` before `run`. The dry run should now show `reuse`.
 
 The result is `cards/output/论文卡片.html`, an offline, self-contained page, plus `inline.html`, Markdown and individual cards. Full original figures stay visible; the 16-section record expands on demand.
 
@@ -94,15 +84,32 @@ These use real, isolated headless Chromium to check navigation, original images,
 
 Set `PAPERCARD_BROWSER_EXECUTABLE` to your existing Chromium/Chrome executable, or install the Playwright-managed browser with the Python environment containing this CLI. It never attaches to your daily browser session.
 
+## Check reading notes offline
+
+Open the repository's `examples/Review.html` in a browser to try an editable
+practice card with synthetic data. You can also check quotations and the
+numbers in a result against a local text file. From the repository root:
+
+```bash
+cli-anything-papercard --json source check examples/notes.json --source examples/example.txt
+cli-anything-papercard --json source check examples/notes.json --source examples/example.txt --html my-review.html
+```
+
+For a paper already in your project, use `-p ./cards` and replace `--source PATH`
+with `--id ID`. The optional report contains the full source. Review each quote,
+its interpretation and units yourself. This local step is independent of model
+responses, the renderer and paid generation.
+
 ## Development and tests
 
 ```bash
-uv venv .venv
-uv pip install --python .venv/bin/python -e './agent-harness[test]'
-CLI_ANYTHING_FORCE_INSTALLED=1 PATH="$PWD/.venv/bin:$PATH" .venv/bin/python -m pytest agent-harness/cli_anything/papercard/tests -v
+uv venv --python 3.12 .venv
+uv pip install --python .venv/bin/python -r requirements.lock
+uv pip install --python .venv/bin/python --no-deps -e ./agent-harness
+CLI_ANYTHING_FORCE_INSTALLED=1 PATH="$PWD/.venv/bin:$PATH" .venv/bin/python -m pytest agent-harness/cli_anything/papercard/tests -v -k "not actual_backend"
 ```
 
-Public tests use explicitly synthetic input, never a fabricated scientific claim, and exercise the real upstream auditor and real Node UI builder. They make no paid LLM requests. The original local workflow was additionally checked against six full papers and their actual saved Sonnet responses; that private corpus is not distributed here. Current live channel availability is not guaranteed by those past calls.
+The command above uses synthetic fixtures and exercises source import, generation planning, the upstream auditor and Markdown assembly. To include the real Node UI and Chromium previews, install the locked backend and Chromium, set `PAPERCARD_TEST_NODE_ROOT` to the installed Node directory and omit the `-k` filter. The tests make no paid model requests. The original local workflow was additionally checked against six full papers and their actual saved Sonnet responses; that private corpus is not distributed here. Current live channel availability is not guaranteed by those past calls.
 
 ## Upstream and licensing
 
