@@ -29,7 +29,7 @@ jobs:
       - name: Check the standalone sample and shared cases
         run: |
           python -B -m unittest discover -s tests -v
-          node --test tests/review.test.cjs
+          node --test tests/review.test.cjs tests/paper-links.test.mjs
       - name: Install the locked Python dependencies
         run: python -m pip install -r requirements.lock
       - name: Exercise project import and the CLI without model calls or a browser

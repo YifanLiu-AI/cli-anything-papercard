@@ -24,8 +24,8 @@ CLI_ANYTHING_FORCE_INSTALLED=1 python -m pytest -q agent-harness/cli_anything/pa
 
 [来源和导出测试](../agent-harness/cli_anything/papercard/tests/test_sources.py)会读取仓库中的真实提示词和审计器。只运行这一组时，可用 `python -m pytest -v agent-harness/cli_anything/papercard/tests/test_sources.py`。
 
-1. 预演带版本的论文链接，检查下载地址保留原始版本号，预演不下载论文。
-2. 用本地 HTML 片段检查题名、章节、图注、表格和公式，导入后逐项比较 `inventory.json` 与模型请求中的证据清单。表格保留原始单元格顺序，合并单元格仍需对照原表。
+1. 预演带版本的论文链接，检查下载地址保留原始版本号。用模拟的下载结果验证最终地址、正文和未知版本的处理，全程无需联网。
+2. 在两个目录放同名图片，检查按序号和路径导入时都能选中 `<base href>` 指定的原图并保留图注。对照 `inventory.json` 与模型请求中的章节、图注、表格和公式。表格保留原始单元格顺序，合并单元格仍需对照原表。
 3. 导入一份合成的 16 节回复，观察生成计划由 `call` 变为 `reuse`。执行原装审计器并组装 Markdown，核对方法图位置与文件路径。修改正文后，旧回复应停止复用。
 
 ## 检查实际渲染和预览
@@ -50,11 +50,11 @@ CLI_ANYTHING_FORCE_INSTALLED=1 python -m pytest -v agent-harness/cli_anything/pa
 
 [集成测试](../agent-harness/cli_anything/papercard/tests/test_core.py) 导入合成文案，执行 `run`，检查离线 HTML 内的 PNG、局部强调、表格角色、728px 浅色与 390px 深色预览。需要模型生成真实文案时，请另按[首页](../README.md)配置模型渠道和授权材料。
 
-## 维护附带的批注工具
+## 检查离线链接和批注工具
 
 ```bash
 python -B -m unittest discover -s tests -v
-node --test tests/review.test.cjs
+node --test tests/review.test.cjs tests/paper-links.test.mjs
 ```
 
-这两组测试核对共享的批注规则和样例页面。更新样例的步骤见[批注说明](review.md)。
+这些测试核对批注规则、样例页面、论文版本链接和离线原图的 PNG 字节。更新样例的步骤见[批注说明](review.md)。

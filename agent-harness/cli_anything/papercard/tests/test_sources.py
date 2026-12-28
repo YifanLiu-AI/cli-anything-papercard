@@ -1,5 +1,7 @@
 """Exercise the installed source, generation planning and upstream audit code offline."""
 import json
+from pathlib import Path
+import re
 
 from click.testing import CliRunner
 from PIL import Image
@@ -36,6 +38,77 @@ def test_revision_is_kept_in_download_plan(tmp_path, ref):
     assert plan['fetch'] == 'https://arxiv.org/html/0000.00001v3'
     assert sources.paper_id(ref) == '0000.00001'
     assert not any(tmp_path.iterdir())
+
+
+@pytest.mark.parametrize('requested, resolved, body, expected', [
+    ('v3', 'v3', 'See 0000.00001v1', 'v3'),
+    ('', 'v5', 'See 0000.00001v1', 'v5'),
+    ('', '', 'arXiv:0000.00001v4', 'v4'),
+    ('', '', 'No version here', '版本未知'),
+    ('', '', '0000.00001v1 and 0000.00001v2', '版本未知'),
+])
+def test_download_revision_from_final_address_or_text(tmp_path, monkeypatch, requested, resolved, body, expected):
+    key = '0000.00001'
+    url = 'https://arxiv.org/html/' + key
+    final = url + resolved + '/?lang=en'
+
+    def download(address):
+        assert address == url + requested
+        return f'<article>{body}</article>'.encode(), final
+
+    monkeypatch.setattr(sources, 'fetch', download)
+    root = tmp_path / 'cards'
+    image = tmp_path / 'method.png'
+    Image.new('RGB', (3, 4), 'white').save(image)
+    invoke('project', 'init', root)
+    item = invoke('-p', root, 'paper', 'add', key + requested, '--figure', image)['paper']
+    assert item['version'] == expected + ' · 来源导入'
+    assert item['source_url'] == final
+    assert project.load(root)['papers'][0] == item
+
+
+@pytest.mark.parametrize('select_by_index', [True, False])
+def test_relative_base_keeps_the_right_image_and_caption(tmp_path, select_by_index):
+    root = tmp_path / 'cards'
+    source = tmp_path / 'paper.html'
+    source.write_text('''<html><head><base href="figures/"><base href="other/"></head>
+    <article><h1>Example</h1><figure><img src="method%20A.png">
+    <figcaption>Method A</figcaption></figure></article></html>''')
+    figure = tmp_path / 'figures' / 'method A.png'
+    figure.parent.mkdir()
+    Image.new('RGB', (4, 6), 'green').save(figure)
+    Image.new('RGB', (8, 9), 'red').save(tmp_path / figure.name)
+    inspection = invoke('source', 'inspect', source)
+    assert inspection['figures'][0]['url'] == figure.as_uri()
+    invoke('project', 'init', root)
+    selection = ['--figure-index', 1] if select_by_index else ['--figure', figure]
+    item = invoke('-p', root, 'paper', 'add', source, '--id', '0000.00001v4',
+                  '--version', 'author copy', *selection)['paper']
+    assert item['version'] == 'author copy'
+    saved = root / 'sources' / item['id']
+    assert json.loads((saved / 'figure.json').read_text()) == {'url': '', 'caption': 'Method A'}
+    with Image.open(saved / 'figure.png') as image:
+        assert image.size == (4, 6)
+
+
+def test_web_base_and_absolute_figure_urls():
+    html = ('<base href="/html/0000.00001v2/"><figure><img src="a.png">'
+            '<img src="https://example.org/b.png"></figure>')
+    figures = sources.inspect_html(html, 'https://arxiv.org/html/0000.00001v2')['figures']
+    assert [fig['url'] for fig in figures] == [
+        'https://arxiv.org/html/0000.00001v2/a.png', 'https://example.org/b.png',
+    ]
+
+
+@pytest.mark.parametrize('name', ['README.md', 'README_EN.md'])
+def test_bundled_skill_documentation_links(name):
+    directory = generation.RES / 'nature-paper-card'
+    text = (directory / name).read_text(encoding='utf-8')
+    targets = re.findall(r'\]\(([^)#\s]+)', text)
+    assert 'SKILL.md' in targets
+    for link in targets:
+        if not link.startswith(('https:', 'http:')):
+            assert (directory / link).is_file(), link
 
 
 def test_saved_html_fragment_gets_the_same_evidence_at_inspection_and_import(tmp_path):
@@ -124,6 +197,8 @@ def test_import_response_reuse_audit_and_markdown_with_real_resources(tmp_path):
     assert (root / 'audits' / (key + '.json')).is_file()
     dest = tmp_path / 'export'
     pipeline.assemble(root, project.load(root), dest)
+    assert (dest / 'src' / 'paper-links.mjs').is_file()
+    assert json.loads((dest / 'assets.json').read_text())[key]['url'] == key + '.png'
     assert (dest / (key + '.png')).read_bytes() == (root / 'sources' / key / 'figure.png').read_bytes()
     md = (dest / '论文卡片.md').read_text()
     assert md.count('## ') == 16

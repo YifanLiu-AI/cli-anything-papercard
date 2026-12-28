@@ -50,7 +50,7 @@
 
 ## Tutorial
 
-See the complete [English tutorial](../../docs/nature-paper-card-tutorial_EN.md) for copyable prompts, inputs, the three locator modes, output files, and acceptance checks.
+This bundled PaperCard edition links to the local [reading workflow](SKILL.md). It covers all three locator modes and shows how to [prepare a source](scripts/prepare_paper.py) and [audit the card](scripts/audit_paper_card.py).
 
 Minimal invocation:
 

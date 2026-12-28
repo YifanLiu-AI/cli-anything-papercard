@@ -30,9 +30,19 @@ def paper_id(value):
     return re.sub(r'v\d+$', '', _reference(value))
 
 
-def _source_version(key, reference, text):
-    match = re.search(r'(v\d+)$', reference) or re.search(re.escape(key) + r'(v\d+)', text)
-    return (match[1] if match else 'v1') + ' · 来源导入'
+def _source_version(key, reference, text, url=''):
+    """Use a requested revision, a resolved download URL, or unambiguous paper text."""
+    address = urlparse(url)
+    match = re.search(r'(v\d+)$', reference)
+    if not match and address.scheme in ('https', 'http'):
+        filename = address.path.rstrip('/').split('/')[-1].removesuffix('.pdf')
+        match = re.fullmatch(re.escape(key) + r'(v\d+)', filename)
+    if match:
+        revision = match[1]
+    else:
+        versions = set(re.findall(r'(?<![\d.])' + re.escape(key) + r'(v\d+)(?![a-zA-Z0-9])', text))
+        revision = versions.pop() if len(versions) == 1 else '版本未知'
+    return revision + ' · 来源导入'
 
 
 def fetch(url):
@@ -79,6 +89,9 @@ def _tables(article):
 
 def inspect_html(text, base=''):
     soup = BeautifulSoup(text, 'html.parser')
+    declared_base = soup.find('base', href=True)
+    if declared_base:
+        base = urljoin(base, declared_base['href'].strip())
     article = soup.find('article') or soup
     title = article.find('h1') or soup.find('title')
     figures = []
@@ -90,7 +103,7 @@ def inspect_html(text, base=''):
         label = _label(fig)
         for img in fig.select('img[src]'):
             figures.append({'number': len(figures) + 1, 'label': label,
-                            'url': urljoin(base, img['src']), 'caption': caption})
+                            'url': urljoin(base, img['src'].strip()), 'caption': caption})
     tables, table_rows = _tables(article)
     inventory = {
         'sections': [h.get_text(' ', strip=True) for h in article.select('h2,h3')],
@@ -178,7 +191,7 @@ def add(root, source, ident=None, name=None, tag='论文精读', figure=None, fi
     figure, caption = _select_figure(parsed['figures'], figure, figure_index)
     item = {
         'id': key, 'name': name or parsed['title'] or key,
-        'version': version or _source_version(key, reference, parsed['text']),
+        'version': version or _source_version(key, reference, parsed['text'], url),
         'tag': tag, 'source_url': url, 'figure_url': figure if figure.startswith('http') else '',
         'source_kind': 'html' if is_html else 'text',
     }
@@ -211,7 +224,10 @@ def import_baseline(root, baseline):
         before=deepcopy(data)
         for old in identities:
             key=paper_id(old['id']);item={k:old[k] for k in ['id','name','version','tag','project'] if k in old}
-            item.update(source_url='https://arxiv.org/html/'+key+item['version'].split(' · ')[0],source_kind='html',figure_url=assets[key]['url'])
+            revision = item['version'].split(' · ')[0].strip()
+            if not re.fullmatch(r'v\d+', revision):
+                revision = ''
+            item.update(source_url='https://arxiv.org/html/'+key+revision,source_kind='html',figure_url=assets[key]['url'])
             dest=Path(root)/'sources'/key;dest.mkdir(parents=True,exist_ok=True)
             for src,target in [(baseline/(key+'.txt'),'paper.txt'),(baseline/(key+'.html'),'original.html'),(baseline/(key+'.png'),'figure.png')]:shutil.copy2(src,dest/target)
             project.dump(dest/'inventory.json',inv[key]);project.dump(dest/'figure.json',assets[key])

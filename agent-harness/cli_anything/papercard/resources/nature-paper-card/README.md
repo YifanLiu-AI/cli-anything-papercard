@@ -50,7 +50,7 @@
 
 ## 使用教程
 
-完整的可复制教程见[中文教程](../../docs/nature-paper-card-tutorial.md)，包括输入、触发方式、三种来源定位模式、输出文件和结果验收方法。
+PaperCard 随包版将教程链接改为本地文件。打开[精读工作流](SKILL.md)查看三种来源定位模式，再用[来源准备脚本](scripts/prepare_paper.py)整理输入，用[审计脚本](scripts/audit_paper_card.py)检查卡片。
 
 最小调用示例：
 

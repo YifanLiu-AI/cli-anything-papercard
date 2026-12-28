@@ -34,7 +34,9 @@ cli-anything-papercard -p ./cards run
 
 `paper add` also accepts an arXiv ID or arXiv/alphaXiv link and downloads arXiv HTML. Choose the original method figure explicitly with `--figure PATH_OR_URL` or `--figure-index N`; the latter is an image-list position, not the paper's Figure number. Text input also needs an explicit original figure. PDF import is not built in: prepare reliable text with the upstream nature-paper-card tools first.
 
-Inspect `cards/sources/ID/inventory.json` for headings, captions, table rows and equations. The rows preserve text in HTML cell order. Use the original paper to interpret merged cells and check units. A versioned arXiv or alphaXiv URL preserves its revision when fetching the paper. For local material, supply `--version` if needed.
+Inspect `cards/sources/ID/inventory.json` for headings, captions, table rows and equations. The rows preserve text in HTML cell order. Use the original paper to interpret merged cells and check units. Both inspection and import resolve relative image paths against the first HTML `<base href>`, if present. Click the method image in the exported HTML to open the embedded full-size PNG offline.
+
+Use a versioned arXiv or alphaXiv URL to fetch a specific revision. The display label follows `--version`, then the requested revision, the resolved download URL and finally an unambiguous version in the text. Without that evidence the card shows `版本未知` and links to the unversioned paper.
 
 If you already have a compatible response, run `cli-anything-papercard -p ./cards response import ID response.json` before `run`. The dry run should now show `reuse`.
 

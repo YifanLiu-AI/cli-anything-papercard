@@ -112,20 +112,34 @@ def test_actual_backend_render(built_card):
     """Build the standalone HTML and Markdown before opening a browser."""
     _, output, ident = built_card
     assert (output / '论文卡片.html').stat().st_size > 10_000
+    for name in ['论文卡片.html', 'inline.html']:
+        page = (output / name).read_text(encoding='utf-8')
+        assert 'data:image/png;base64,' in page
+        assert 'createObjectURL' in page and 'revokeObjectURL' in page
     markdown = (output / 'cards' / (ident + '.md')).read_text(encoding='utf-8')
     assert 'Synthetic fixture' in markdown
     assert 'No scientific result' in markdown
 
 
-def test_actual_backend_with_synthetic_input(built_card):
+def test_actual_backend_with_synthetic_input(built_card, tmp_path):
     root, output, ident = built_card
+    standalone = tmp_path / '论文卡片.html'
+    shutil.copy2(output / standalone.name, standalone)
     from playwright.sync_api import sync_playwright
     from cli_anything.papercard.utils.papercard_backend import browser_executable
     with sync_playwright() as pw:
         browser=pw.chromium.launch(headless=True,executable_path=browser_executable())
-        page=browser.new_page()
-        page.goto((output/'论文卡片.html').as_uri())
+        page=browser.new_page(offline=True)
+        page.goto(standalone.as_uri())
         page.locator('.method li p strong').first.wait_for()
+        zoom = page.locator('.method-figure figure a[href^="blob:"]')
+        zoom.wait_for()
+        with page.expect_popup() as popup:
+            zoom.click()
+        enlarged = popup.value
+        enlarged.locator('img').wait_for()
+        assert enlarged.locator('img').evaluate('image => image.naturalWidth') == 8
+        enlarged.close()
         assert page.locator('.method li p strong').count()==3
         assert page.locator('.method li p').first.text_content()=='Synthetic text.'
         assert page.locator('[data-cell-role=neutral]').count()>0

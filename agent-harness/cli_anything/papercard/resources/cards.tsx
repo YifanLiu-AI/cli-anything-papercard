@@ -9,6 +9,7 @@ import {Table,TableHeader,TableRow,TableHead,TableBody,TableCell} from '@vendor/
 import papers from './papers.json';
 import fullCards from './full-cards.json';
 import emphasis from './emphasis.json';
+import {figureUrl, paperUrl} from './paper-links.mjs';
 declare global {interface Window {PAPER_IMAGES:Record<string,string>;PAPER_FIGURE_URLS:Record<string,string>}}
 
 const glossary=[['VLA / VLM','VLA 读图像与指令并输出机器人动作；VLM 是视觉语言模型，提供场景和语言表征。'],['WAM','世界—动作模型：联合建模未来视觉与动作，利用世界变化帮助控制。'],['DiT','扩散 Transformer：这里承担动作生成，把场景特征和机器人状态转成连续动作。'],['MoE','混合专家：模型拥有许多专家模块，每个 token 只调用一部分，总参数量与实际计算量应分开看。'],['DAgger','在策略自己访问到的状态上收集专家纠正，并把数据加入训练，减少执行时偏离演示分布的问题。'],['flow matching','训练模型逐步把噪声变成动作或视频；本文中的“损失”衡量生成过程与训练目标的差距。'],['action chunk','动作块：一次预测连续多个控制步骤，之后再观察和重新规划。'],['零样本','不再为目标任务额外训练；不表示模型从未接受任何机器人训练。'],['百分点','87.8% − 79.4%＝8.4 个百分点；相对提升则约为 10.6%。']];
@@ -27,17 +28,31 @@ function ReadingNumbers({text}:{text:string}){
 function topic(tag:string){return tag.includes('部署')?'insight':tag.includes('数据')?'interpretation':tag.includes('评测')?'evidence':'model';}
 function cellRole(header:string,name:string){return /不能|限制|边界/.test(header)?'boundary':header.includes(name)||/^(本方法结果|结果|后训练后)$/.test(header)?'result':'neutral';}
 function sectionTone(number:string){return ['02','06','07','08'].includes(number)?'insight':number==='10'?'evidence':['12','13','16'].includes(number)?'boundary':['11','14','15'].includes(number)?'interpretation':'neutral';}
+function MethodFigure({p}:{p:typeof papers[number]}){
+ const image=window.PAPER_IMAGES[p.id];
+ const source=window.PAPER_FIGURE_URLS[p.id];
+ const [zoom,setZoom]=useState<string>();
+ React.useEffect(()=>{
+   const url=figureUrl(image);
+   setZoom(url);
+   return ()=>URL.revokeObjectURL(url);
+ },[image]);
+ return <section className="method-figure"><h2>方法流程图</h2>
+  <figure><a href={zoom} target="_blank" rel="noreferrer"><img src={image} alt={p.name+' 方法流程图：'+p.figure}/></a><figcaption>{p.figure}</figcaption></figure>
+  <p className="note">{/^https?:\/\//i.test(source)?<a href={source} target="_blank" rel="noreferrer">论文原图</a>:'论文原图'} · 完整保留 · 点击放大</p>
+ </section>;
+}
 function Paper({p}:{p:typeof papers[number]}){
  const full=fullCards[p.id as keyof typeof fullCards];
  const focus=(p as typeof p & {emphasis?:{method?:string[][],takeaway?:string[]}}).emphasis ?? emphasis[p.id as keyof typeof emphasis];
  return <Card className="paper"><CardHeader><CardDescription className="paper-meta"><Badge variant="outline" data-topic={topic(p.tag)}>{p.tag}</Badge><span>{p.version}</span></CardDescription><CardTitle><h1>{p.name}</h1></CardTitle><p className="subtitle">{p.title}</p><div className="lead-panel" data-reading-tone="insight"><span className="reading-label">核心结论</span><p className="claim"><ReadingNumbers text={p.claim}/></p></div></CardHeader><CardContent>
  <section className="typeset problem-section"><h2>为什么需要它</h2><p>{p.problem}</p><div className="scenario"><span className="reading-label">论文场景</span><p>{p.example}</p></div></section>
  <section className="typeset method-section" data-reading-tone="insight"><h2>方法怎么起作用</h2><ol className="method">{p.method.map(([h,t],i)=><li key={h}><h3>{h}</h3><p><KeyPhrases text={t} phrases={focus?.method?.[i]}/></p></li>)}</ol></section>
- <section className="method-figure"><h2>方法流程图</h2><figure><a href={window.PAPER_FIGURE_URLS[p.id]} target="_blank" rel="noreferrer"><img src={window.PAPER_IMAGES[p.id]} alt={p.name+' 方法流程图：'+p.figure}/></a><figcaption>{p.figure}</figcaption></figure><p className="note">论文原图 · 完整保留 · 点击放大</p></section>
+ <MethodFigure p={p}/>
  <section className="evidence" data-reading-tone="evidence" data-columns={p.headers.length}><h2>实验支持到哪里</h2><Table><TableHeader><TableRow>{p.headers.map(h=><TableHead key={h} data-cell-role={cellRole(h,p.name)}>{h}</TableHead>)}</TableRow></TableHeader><TableBody>{p.rows.map((r,i)=><TableRow key={i}>{r.map((c,j)=><TableCell key={j} data-cell-role={cellRole(p.headers[j],p.name)}>{cellRole(p.headers[j],p.name)==='result'?<ReadingNumbers text={c}/>:c}</TableCell>)}</TableRow>)}</TableBody></Table><p className="note">{p.evidence}</p></section>
  <section className="meaning typeset"><div className="takeaway-panel" data-reading-tone="interpretation"><h2>贡献理解</h2><p><KeyPhrases text={p.takeaway} phrases={focus?.takeaway}/></p></div><div className="boundary-panel" data-reading-tone="boundary"><h2>评测边界</h2><p className="limit">{p.limits}</p></div><p className="note">以上为阅读分析；作者明确承认的局限单列在精读记录第 12 节。</p></section>
  <Accordion type="multiple" className="extras"><AccordionItem value="full-card"><AccordionTrigger>完整精读记录 · 16 节</AccordionTrigger><AccordionContent><p className="note skill-note">nature-paper-card · {full.primary}{full.secondary!=='None'?' / '+full.secondary:''} · 依据全文与图表编号定位。论文陈述、阅读分析、待验证想法分别标注。</p><Accordion type="multiple" className="deep-sections">{full.sections.map(s=><AccordionItem key={s.number} value={s.number} data-reading-tone={sectionTone(s.number)}><AccordionTrigger><span className="section-number">{s.number}</span>{' '}<span className="section-heading">{s.title}</span></AccordionTrigger><AccordionContent><div className="deep-body typeset" dangerouslySetInnerHTML={{__html:s.html}}/></AccordionContent></AccordionItem>)}</Accordion></AccordionContent></AccordionItem></Accordion>
- </CardContent><CardFooter><div><p className="source-location">原文定位：{p.sections}</p><nav aria-label={p.name+'来源'}><a href={'https://arxiv.org/html/'+p.id+p.version.split(' · ')[0]} target="_blank" rel="noreferrer">论文全文</a><a href={'https://arxiv.org/abs/'+p.id} target="_blank" rel="noreferrer">摘要与版本</a><a href={'https://www.alphaxiv.org/abs/'+p.id} target="_blank" rel="noreferrer">alphaXiv</a>{p.project&&<a href={p.project} target="_blank" rel="noreferrer">项目</a>}</nav></div></CardFooter></Card>
+ </CardContent><CardFooter><div><p className="source-location">原文定位：{p.sections}</p><nav aria-label={p.name+'来源'}><a href={paperUrl(p.id,p.version)} target="_blank" rel="noreferrer">论文全文</a><a href={'https://arxiv.org/abs/'+p.id} target="_blank" rel="noreferrer">摘要与版本</a><a href={'https://www.alphaxiv.org/abs/'+p.id} target="_blank" rel="noreferrer">alphaXiv</a>{p.project&&<a href={p.project} target="_blank" rel="noreferrer">项目</a>}</nav></div></CardFooter></Card>
 }
 function App(){
  const[selected,setSelected]=useState(papers[0].id);

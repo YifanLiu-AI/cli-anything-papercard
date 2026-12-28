@@ -30,7 +30,7 @@ def assemble(root,data,dest):
         source=Path(root)/'sources'/key
         shutil.copy2(source/'figure.png',dest/(key+'.png'))
         figure=json.loads((source/'figure.json').read_text())
-        # Embedded original image still opens from its data URL if no public URL exists.
+        # Keep the exported asset path or source URL. HTML zoom uses the embedded PNG.
         assets[key]={'url':figure.get('url') or key+'.png','caption':figure.get('caption','')}
         header='# '+p['name']+'｜论文精读卡\n\n'+'\n'.join([
             '> Source coverage: '+('HTML full source as supplied' if item['source_kind']=='html' else 'Supplied text; layout and completeness unverified'),
@@ -52,7 +52,7 @@ def assemble(root,data,dest):
     for n,v in [('papers.json',brief),('full-cards.json',full)]:project.dump(dest/'src'/n,v)
     project.dump(dest/'assets.json',assets)
     (dest/'论文卡片.md').write_text('\n\n---\n\n'.join(merged))
-    for n in ['cards.tsx','cards.css','density.css','emphasis.json']:shutil.copy2(RES/n,dest/'src'/n)
+    for n in ['cards.tsx','paper-links.mjs','cards.css','density.css','emphasis.json']:shutil.copy2(RES/n,dest/'src'/n)
     return brief
 
 def audit(root,dry_run=False):

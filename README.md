@@ -38,7 +38,7 @@ npx skills add YifanLiu-AI/cli-anything-papercard --skill cli-anything-papercard
 
 ### 1. 建一个论文集，先看看原文里有哪些图
 
-把论文的 HTML 和它引用的图片放在一起。以 `paper.html` 为例，最后一条命令会列出标题、章节、原图、图注、表格和公式。
+保存论文 HTML 时保留图片的目录结构。以 `paper.html` 为例，最后一条命令会列出标题、章节、原图、图注、表格和公式。页面写了 `<base href="figures/">` 时，`src="method.png"` 指向 `figures/method.png`。
 
 ```bash
 cli-anything-papercard project init ./cards
@@ -66,6 +66,8 @@ cli-anything-papercard -p ./cards --json --dry-run run
 | 本地 HTML 和单独保存的图 | 用 `--figure ./method.png` 或原图 URL 代替 `--figure-index`。程序会把位图转为 PNG，保留整幅图 |
 | TXT 或 Markdown | 指定 `--id` 和 `--figure`。可用 `--name` 补充题名、`--tag` 标记论文方向 |
 | PDF | 先用随仓库提供的 [prepare_paper.py](agent-harness/cli_anything/papercard/resources/nature-paper-card/scripts/prepare_paper.py) 等工具提取正文，核对文本并另存原图，再按文本方式导入 |
+
+要复现指定版本，建议直接提供带版本的编号，例如 `2607.15275v1`。`--version` 可以指定卡片上显示的版本。省略时，程序依次检查编号、下载后的论文地址和正文。没有明确依据时卡片显示「版本未知」。
 
 在 `cards/sources/编号/` 可以核对正文 `paper.txt`、原图 `figure.png`、图注 `figure.json` 和证据清单 `inventory.json`。HTML 表格里的单元格会按行保留在 `table_rows`，便于对照表头、单位和基线。图片里的数值仍要看原图。
 
@@ -97,7 +99,7 @@ cards/
     └── provenance.json      本次构建使用的文案来源
 ```
 
-分享 Markdown 时请一起带上 `output/` 下的 PNG，保留相对路径。结构审计通过后，仍请对照原文检查实验条件、数字和解释。
+单独分享 HTML 后，点方法图仍可离线放大。原图来自网络时，图下的「论文原图」会链接到原始地址。分享 Markdown 时请一起带上 `output/` 下的 PNG，保留相对路径。结构审计通过后，仍请对照原文检查实验条件、数字和解释。
 
 ## 常用操作
 
