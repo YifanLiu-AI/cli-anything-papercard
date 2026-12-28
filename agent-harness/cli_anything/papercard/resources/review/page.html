@@ -12,7 +12,7 @@
 <noscript>请启用 JavaScript 查看并编辑离线卡片。</noscript>
 <main>
   <header>
-    <div class="brand"><i aria-hidden="true">P</i>PaperCard <small>离线核对</small></div>
+    <div class="brand">PaperCard <small>离线核对</small></div>
     <div class="bar">
       <button id="sourceLoad">换原文</button>
       <button id="fresh">新卡片</button>
@@ -30,17 +30,17 @@
       <h1 id="title"></h1>
       <button class="link" id="rename">编辑标题</button>
       <div id="editTitle" hidden>
-        <input id="titleText" type="text" aria-label="标题">
+        <input id="titleText" type="text" aria-label="标题" aria-describedby="notice">
         <button id="titleOK">保存标题</button>
+        <button id="titleCancel" class="link">取消</button>
       </div>
     </div>
     <div class="total"><strong id="count"></strong><span>条通过字面核对</span></div>
   </section>
-  <div class="tip" id="tip">试一试，把第一条观点中的 18 改为 8，看看页面的提示。用自己的文件练习时，先点「换原文」。</div>
   <div class="workbench">
     <div>
       <section class="paper">
-        <div class="line"><h2>阅读笔记</h2><button id="add" class="link">＋ 新增一条</button></div>
+        <div class="line"><h2>阅读笔记</h2><button id="add" class="link">新增批注</button></div>
         <nav id="notes" aria-label="选择批注"></nav>
         <div class="fields">
           <div class="line">
@@ -52,12 +52,12 @@
             </select>
           </div>
           <label for="claim">观点或问题</label>
-          <textarea id="claim" rows="2" placeholder="我想让听众记住什么？"></textarea>
-          <label for="quote">原文摘录</label>
-          <textarea id="quote" rows="2" placeholder="从原文复制一段连续的单行文字"></textarea>
+          <textarea id="claim" rows="2"></textarea>
+          <label for="quote">原文摘录（单行）</label>
+          <textarea id="quote" rows="2"></textarea>
           <p id="feedback" aria-hidden="true"></p>
           <div class="line">
-            <label for="lineNumber">行号（可留空）<input id="lineNumber" type="number" min="1" step="1"></label>
+            <label for="lineNumber">行号（可留空）<input id="lineNumber" aria-describedby="status" type="number" min="1" step="1"></label>
             <button id="remove" class="link">移除本条</button>
           </div>
         </div>
@@ -71,16 +71,11 @@
       <p id="status" aria-live="polite"></p>
       <div id="candidates" class="bar"></div>
       <div id="source" tabindex="0" role="region" aria-label="原文与行号"></div>
-      <div class="bar"><button id="useSelection">用选中的原文做摘录</button></div>
+      <div class="bar"><button id="useSelection">摘录选中文字</button></div>
       <p class="muted" id="meaning"></p>
-      <details>
-        <summary>怎样用自己的论文？</summary>
-        <p>点「换原文」，选择 UTF-8 编码的 TXT 或 Markdown。也可用已有项目的 sources 目录中相应论文的 paper.txt。选中一行里的部分文字作为摘录，再写下你的理解。</p>
-        <p>本页只在浏览器中处理文件。刷新会丢失编辑，记得下载批注 JSON。下次先换原文，再读入批注。换原文会自动清空练习数据，自己的笔记会保留。点「新卡片」可清空当前笔记，沿用这份原文。批注含摘录，打印也会带上摘录。</p>
-      </details>
     </section>
   </div>
-  <footer>PaperCard　/　文件留在本机　·　对照条件、单位和结论方向请结合原文判断。</footer>
+  <footer><span id="state" role="status"></span><span>原文 TXT / Markdown · 批注 JSON · UTF-8</span></footer>
 </main>
 <section id="printed"></section>
 <script id="dataset" type="application/json">{{data}}</script>

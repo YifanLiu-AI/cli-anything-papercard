@@ -12,6 +12,10 @@
   let doc = initial.document, lines = initial.source.split(/\r\n?|\n/);
   let selected = 0, full = false, dirty = false, results = [];
   const current = () => doc.notes[selected];
+  const state = () => {
+    const text = dirty ? "有未下载的修改" : "";
+    if ($("state").textContent !== text) $("state").textContent = text;
+  };
   const notify = text => {
     $("notice").textContent = text;
     $("notice").hidden = !text;
@@ -19,7 +23,7 @@
   const noteButton = (note, index) => {
     const button = element("button");
     button.append(element("span", String(index + 1).padStart(2, "0") + "　" + labels[note.type]),
-      element("strong"), element("b", note.claim || "写下第一个观点"));
+      element("strong"), element("b", note.claim || "未填观点"));
     button.onclick = () => {
       selected = index;
       full = false;
@@ -30,14 +34,14 @@
 
   function explain(result) {
     switch (result.status) {
-      case "invalid": return "请填写从 1 开始的整数行号，或清空行号。";
-      case "matched": return "第 " + result.line + " 行找到了摘录。" +
-        (current().type === "result" ? "观点中的数字都能在摘录里找到。" : "这条是你的" + labels[current().type] + "。");
-      case "incomplete": return "写下观点，再从原文同一行摘录一段连续文字。";
-      case "missing": return "没有找到这段摘录，请检查标点、空格和原文版本。";
-      case "ambiguous": return "有多行包含这段话。请核对上下文后选择行号。";
-      case "moved": return "指定行中没有这段话。请核对下面的位置。";
-      case "numbers": return "摘录中找不到这些数字：" + result.absent.join("、") + "。请核对第 " + result.line + " 行。";
+      case "invalid": return "行号应为正整数，或留空。";
+      case "matched": return "已定位至第 " + result.line + " 行" +
+        (current().type === "result" && /\d/.test(current().claim) ? " · 数字一致" : "");
+      case "incomplete": return /[\r\n]/.test(current().quote.trim()) ? "摘录跨行，请保留单行文字。" : "观点或摘录未填完整。";
+      case "missing": return "原文中未找到摘录，请核对标点和空格。";
+      case "ambiguous": return "多行匹配，需指定行号。";
+      case "moved": return "摘录与所填行号不符。";
+      case "numbers": return "第 " + result.line + " 行摘录缺少数字 " + result.absent.join("、");
     }
   }
 
@@ -83,7 +87,7 @@
     const result = results[selected];
     const row = $("notes").children[selected];
     row.children[0].textContent = String(selected + 1).padStart(2, "0") + "　" + labels[current().type];
-    row.children[2].textContent = current().claim || "写下你的观点";
+    row.children[2].textContent = current().claim || "未填观点";
     results.forEach((r, i) => {
       const button = $("notes").children[i];
       button.setAttribute("aria-pressed", i === selected ? "true" : "false");
@@ -94,12 +98,12 @@
     $("status").textContent = explain(result);
     $("status").className = result.status === "matched" ? "" : "warn";
     $("feedback").textContent = result.status === "matched" ? "" : explain(result);
-    $("meaning").textContent = current().type === "result"
-      ? "只对照摘录和数字写法。即使数字相同，也要检查条件、单位和比较方向。"
-      : "解读和问题仅定位摘录，不核对其中的数字。请确认读者能分清作者原意和你的推断。";
+    $("lineNumber").setAttribute("aria-invalid", String(["invalid", "moved"].includes(result.status)));
+    $("meaning").textContent = current().type === "result" ? "核对范围 · 摘录与数字" : "核对范围 · 摘录";
+    state();
     $("candidates").replaceChildren(...(result.candidates || []).map(n => {
       const button = element("button", "定位到第 " + n + " 行");
-      button.onclick = () => { $("lineNumber").value = n; edit(); };
+      button.onclick = () => { $("lineNumber").value = n; edit(); $("source").focus(); };
       return button;
     }));
     showSource(result);
@@ -109,7 +113,6 @@
     $("title").textContent = doc.title;
     document.title = doc.title + " · PaperCard";
     $("badge").textContent = doc.practice ? "阅读练习　/　虚构数据" : "我的精读卡";
-    $("tip").hidden = doc !== initial.document || !doc.practice;
   }
 
   function display() {
@@ -162,6 +165,7 @@
     selected = Math.min(selected, doc.notes.length - 1);
     dirty = true;
     display();
+    $("notes").children[selected].focus();
   };
   $("useSelection").onmousedown = event => event.preventDefault();
   $("useSelection").onclick = () => {
@@ -169,7 +173,7 @@
     const lineOf = node => (node?.nodeType === 1 ? node : node?.parentElement)?.closest("[data-line]");
     const line = lineOf(selection.anchorNode);
     if (!line || line !== lineOf(selection.focusNode) || !selection.toString().trim()) {
-      $("feedback").textContent = $("status").textContent = "请先在原文中选中同一行内的一段文字。";
+      $("feedback").textContent = $("status").textContent = "未选中单行摘录。";
       $("status").className = "warn";
       return;
     }
@@ -177,23 +181,41 @@
     $("lineNumber").value = line.dataset.line;
     full = false;
     edit();
+    $("quote").focus();
   };
   $("rename").onclick = () => {
     $("editTitle").hidden = false;
+    $("titleText").setAttribute("aria-invalid", "false");
     $("titleText").value = doc.title;
     $("titleText").focus();
   };
   $("titleOK").onclick = () => {
     const title = $("titleText").value.trim();
-    if (!title) return notify("标题不能为空。");
+    if (!title) {
+      $("titleText").setAttribute("aria-invalid", "true");
+      $("titleText").focus();
+      return notify("标题不能为空。");
+    }
     doc.title = title;
     dirty = true;
     $("editTitle").hidden = true;
     updateTitle();
+    state();
+    $("rename").focus();
     notify("");
   };
-  $("titleText").onkeydown = e => { if (e.key === "Enter") $("titleOK").click(); };
+  $("titleCancel").onclick = () => {
+    $("editTitle").hidden = true;
+    $("rename").focus();
+    notify("");
+  };
+  $("titleText").onkeydown = e => {
+    if (e.isComposing) return;
+    if (e.key === "Enter") $("titleOK").click();
+    if (e.key === "Escape") $("titleCancel").click();
+  };
 
+  let readId = 0;
   function openFile(prefix, apply) {
     const input = $(prefix + "File");
     $(prefix + "Load").onclick = () => input.click();
@@ -201,8 +223,10 @@
       const file = input.files[0];
       if (!file) return;
       input.value = "";
+      const id = ++readId;
       try {
         const text = new TextDecoder("utf-8", {fatal: true}).decode(await file.arrayBuffer());
+        if (id !== readId) return;
         if (!text.trim()) throw new Error("文件为空，请换一份。");
         if (!apply(text, file.name)) return;
         notify("");
@@ -211,7 +235,10 @@
         selected = 0;
         full = false;
         display();
+        $("claim").focus();
       } catch (error) {
+        if (id !== readId) return;
+        $(prefix + "Load").focus();
         notify(error instanceof SyntaxError ? "无法解析批注 JSON，请检查文件格式。" :
           error instanceof TypeError ? "请使用 UTF-8 编码的文本文件。" : error.message);
       }
@@ -221,6 +248,7 @@
   let sourceName = doc.title;
   $("fresh").onclick = () => {
     if (!confirm("清空当前笔记并沿用这份原文？如需保留笔记，请先下载批注。")) return;
+    readId++;
     doc = {title: sourceName, notes: [blank()], practice: !!doc.practice};
     dirty = true;
     selected = 0;
@@ -228,6 +256,7 @@
     $("editTitle").hidden = true;
     notify("");
     display();
+    $("claim").focus();
   };
   openFile("source", (text, name) => {
     if (doc.practice) {
@@ -257,6 +286,8 @@
     link.click();
     setTimeout(() => URL.revokeObjectURL(link.href), 30000);
     dirty = false;
+    state();
+    $("state").textContent = "已请求下载 papercard-notes.json";
     notify("");
   };
 
@@ -273,7 +304,6 @@
       );
       output.append(article);
     });
-    output.append(element("p", "字面核对只帮助定位摘录和查看结果中的数字，解读与问题属于读者笔记。"));
   }
   $("print").onclick = () => { printCard(); window.print(); };
   window.addEventListener("beforeprint", printCard);

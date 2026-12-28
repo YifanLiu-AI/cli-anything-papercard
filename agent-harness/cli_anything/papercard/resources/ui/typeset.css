@@ -308,10 +308,11 @@
       border-radius: 0;
     }
 
-    /* Blockquote. */
+    /* PaperCard uses the full quote background in both themes. */
     &:where(blockquote) {
-      border-inline-start: 2px solid var(--typeset-rule);
-      padding-inline-start: 1em;
+      background: var(--muted);
+      border-radius: var(--radius);
+      padding: .65em 1em;
       margin-block-start: var(--typeset-flow);
       margin-block-end: 0;
       margin-inline: 0;

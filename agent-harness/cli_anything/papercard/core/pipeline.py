@@ -43,7 +43,7 @@ def assemble(root,data,dest):
             text=s['markdown'];part='## '+s['number']+' '+s['title']+'\n\n'+text
             if s['number']=='07':part+='\n\n!['+p['name']+' 方法原图](../'+key+'.png)\n\n'+p['figure']
             parts.append(part)
-            rendered=markdown.render(text).replace('<table>','<div class="deep-table"><table>').replace('</table>','</table></div>')
+            rendered=markdown.render(text).replace('<table>','<div class="deep-table" role="region" aria-label="精读表格" tabindex="0"><table>').replace('</table>','</table></div>')
             sections.append({'number':s['number'],'title':s['title'],'html':rendered})
         card=header+'\n\n'.join(parts)+'\n'
         (dest/'cards'/(key+'.md')).write_text(card)

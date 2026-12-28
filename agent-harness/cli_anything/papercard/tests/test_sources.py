@@ -188,6 +188,7 @@ def test_import_response_reuse_audit_and_markdown_with_real_resources(tmp_path):
         'markdown': '[Paper: User-provided excerpt] Explicitly synthetic fixture. [Analysis] No scientific result. '
                     '[Hypothesis] innovation status: unverified; validation: software-only; failure mode: malformed input.',
     } for i in range(1, 17)]
+    sections[0]['markdown'] += '\n\n| Part | State |\n| --- | --- |\n| Sample | Offline |'
     response = tmp_path / 'response.json'
     response.write_text(json.dumps({'card': card, 'full': {'primary': 'methods', 'sections': sections}}))
     invoke('-p', root, 'response', 'import', key, response)
@@ -198,6 +199,10 @@ def test_import_response_reuse_audit_and_markdown_with_real_resources(tmp_path):
     dest = tmp_path / 'export'
     pipeline.assemble(root, project.load(root), dest)
     assert (dest / 'src' / 'paper-links.mjs').is_file()
+    full = json.loads((dest / 'src' / 'full-cards.json').read_text())
+    table = full[key]['sections'][0]['html']
+    assert 'role="region" aria-label="精读表格" tabindex="0"><table>' in table
+    assert '<td>Offline</td>' in table
     assert json.loads((dest / 'assets.json').read_text())[key]['url'] == key + '.png'
     assert (dest / (key + '.png')).read_bytes() == (root / 'sources' / key / 'figure.png').read_bytes()
     md = (dest / '论文卡片.md').read_text()

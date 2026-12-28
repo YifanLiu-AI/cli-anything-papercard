@@ -33,3 +33,54 @@ test("shipped sample contains only embedded resources and runnable scripts", () 
     assert.equal(Review.check(source.split("\n"), note).status, "matched");
   }
 });
+
+test("the offline editor returns focus after title edits and flags invalid line numbers", () => {
+  const html = fs.readFileSync(path.join(__dirname, "../examples/Review.html"), "utf8");
+  assert.doesNotMatch(html, /<svg\b|<canvas\b|border-left:|placeholder=/i);
+  assert.match(html, /prefers-color-scheme:\s*dark/);
+  const scripts = [...html.matchAll(/<script[^>]*>([\s\S]*?)<\/script>/g)];
+  let focused;
+  function element() {
+    return {
+      dataset:{}, children:[], textContent:"", value:"", validity:{valid:true},
+      append(...nodes) { this.children.push(...nodes); },
+      replaceChildren(...nodes) { this.children = nodes; },
+      setAttribute(key,value) { this[key] = value; },
+      getBoundingClientRect() { return {top:0, height:10}; },
+      click() { this.onclick(); },
+      focus() { focused = this; },
+    };
+  }
+  const fields = Object.fromEntries([...html.matchAll(/\bid="([^"]+)"/g)].map(m => [m[1],element()]));
+  fields.dataset.textContent = scripts[0][1];
+  const document = {createElement:element, createDocumentFragment:element, getElementById:id => fields[id]};
+  vm.runInNewContext(scripts[1][1], {document, window:{addEventListener() {}}});
+  const title = fields.title.textContent;
+  fields.rename.click();
+  assert.equal(focused, fields.titleText);
+  fields.titleText.value = "";
+  fields.titleOK.click();
+  assert.equal(fields.titleText["aria-invalid"], "true");
+  fields.titleText.onkeydown({key:"Escape"});
+  assert.equal(focused, fields.rename);
+  assert.equal(fields.title.textContent, title);
+  fields.rename.click();
+  fields.titleText.value = "Edited title";
+  fields.titleText.onkeydown({key:"Enter", isComposing:true});
+  assert.equal(fields.title.textContent, title);
+  fields.titleText.onkeydown({key:"Enter"});
+  assert.equal(fields.title.textContent, "Edited title");
+  assert.equal(focused, fields.rename);
+  fields.lineNumber.value = "0";
+  fields.lineNumber.valueAsNumber = 0;
+  fields.lineNumber.validity.valid = false;
+  fields.lineNumber.oninput();
+  assert.equal(fields.lineNumber["aria-invalid"], "true");
+  assert.match(fields.status.textContent, /正整数/);
+  fields.lineNumber.value = "";
+  fields.lineNumber.validity.valid = true;
+  fields.lineNumber.oninput();
+  assert.equal(fields.lineNumber["aria-invalid"], "false");
+  fields.add.click();
+  assert.equal(focused, fields.claim);
+});

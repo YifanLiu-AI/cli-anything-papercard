@@ -85,7 +85,11 @@ def built_card(tmp_path_factory):
     card = {key: 'Synthetic test text; not a scientific claim.' for key in generation.FIELDS}
     card.update({key: item[key] for key in ['id', 'name', 'version', 'tag']})
     card['emphasis']={'method':[['Synthetic'],['Synthetic'],['Synthetic']],'takeaway':['Synthetic']}
-    card.update(method=[['Input', 'Synthetic text.'], ['Process', 'Synthetic text.'], ['Output', 'Synthetic text.']], headers=['Fixture', 'Status'], rows=[['Not an experiment', 'Synthetic']])
+    card.update(
+        method=[['Input', 'Synthetic text.'], ['Process', 'Synthetic text.'], ['Output', 'Synthetic text.']],
+        headers=['Fixture', 'Status', 'Type', 'Source', 'Stage', 'Reading'],
+        rows=[['Not an experiment', 'Synthetic', 'Local', 'Sample', 'Test', 'Offline']],
+    )
     sections = [{'number': f'{i:02d}', 'title': 'Synthetic fixture', 'markdown': '[Paper: User-provided excerpt] Explicitly synthetic fixture. [Analysis] No scientific result. [Hypothesis] innovation status: unverified; validation: software-only; failure mode: malformed input.'} for i in range(1, 17)]
     response = tmp_path / 'response.json'
     obj={'card':card,'full':{'primary':'methods','secondary':'None','sections':sections}}
@@ -116,6 +120,10 @@ def test_actual_backend_render(built_card):
         page = (output / name).read_text(encoding='utf-8')
         assert 'data:image/png;base64,' in page
         assert 'createObjectURL' in page and 'revokeObjectURL' in page
+        assert ('data-standalone="true"' in page.split('<head>', 1)[0]) == (name == '论文卡片.html')
+        assert '@layer paper-defaults' in page
+        assert 'Source Han Serif CN' in page
+        assert '点击放大' not in page
     markdown = (output / 'cards' / (ident + '.md')).read_text(encoding='utf-8')
     assert 'Synthetic fixture' in markdown
     assert 'No scientific result' in markdown
@@ -143,6 +151,14 @@ def test_actual_backend_with_synthetic_input(built_card, tmp_path):
         assert page.locator('.method li p strong').count()==3
         assert page.locator('.method li p').first.text_content()=='Synthetic text.'
         assert page.locator('[data-cell-role=neutral]').count()>0
+        page.set_viewport_size({"width": 320, "height": 740})
+        table = page.locator('.evidence [data-slot="table-container"]')
+        table.focus()
+        assert table.evaluate('node => node === document.activeElement && node.scrollWidth > node.clientWidth')
+        assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+        page.get_by_role("button", name="论文对照").click()
+        page.locator(".matrix button").first.click()
+        assert page.get_by_role("tab").first.evaluate('node => node === document.activeElement')
         browser.close()
     for width, dark in [(728, False), (390, True)]:
         args = ['-p', root, 'preview', 'capture', '--width', width]

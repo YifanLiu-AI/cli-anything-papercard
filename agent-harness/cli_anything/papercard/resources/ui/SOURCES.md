@@ -6,3 +6,5 @@ C：Anthropic web-artifacts-builder 的 React + Tailwind + shadcn/ui 单文件�
 D：Open Intelligent UI 官方 Col/Row/Card/Title/Text/Caption/Select/SegmentedControl 组件，使用 @openuidev/react-lang 真正解析并执行 OpenUI Lang；未接入远程模型，没有 API 密钥。
 
 共同：保留 T3 原生透明容器与主题变量；不改变 T3 或 Codex 设置；历史信息仅作展示。
+
+PaperCard 的本地适配保留 shadcn 的组件结构与 Typeset 排版。表格滚动区使用键盘焦点和对应的区域名称，引文沿用主题的整块背景。

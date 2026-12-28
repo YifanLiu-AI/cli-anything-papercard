@@ -1,8 +1,6 @@
 # PaperCard · 论文精读卡
 
-[![PaperCard tests](https://github.com/YifanLiu-AI/cli-anything-papercard/actions/workflows/review.yml/badge.svg)](https://github.com/YifanLiu-AI/cli-anything-papercard/actions/workflows/review.yml)
-[![Python 3.11+](docs/badges/python.svg)](agent-harness/setup.py)
-[![MIT](docs/badges/license.svg)](LICENSE)
+[`PaperCard tests`](https://github.com/YifanLiu-AI/cli-anything-papercard/actions/workflows/review.yml)  [`Python 3.11+`](agent-harness/setup.py)  [`MIT`](LICENSE)
 
 把一篇论文或一组论文做成可离线翻阅的中文卡片。**先看方法原图、三步讲解和实验对照表，再展开 16 节精读。** 组会上可以直接翻页讲，写笔记时可以回到 Markdown，沿着图号、表号和章节找原文。
 

@@ -7,90 +7,117 @@
 <title>PaperCard · 观点与原文</title>
 <style>
 :root {
-  color-scheme: light;
-  --ink: #152b46;
-  --muted: #52687b;
-  --line: #d9e0e2;
-  --accent: #2553ad;
-  --green: #106455;
-  --paper: #fff;
-  --serif: Georgia, "Songti SC", "Noto Serif CJK SC", serif;
+  color-scheme: light dark;
+  --serif: "Anthropic Serif Web Text Light", Georgia, "Source Han Serif CN", "Songti SC", STSong, "Noto Serif CJK SC", serif;
+  --canvas: #f7f6f2; --paper: #fffefa; --ink: #252521; --muted: #605e56;
+  --line: #d9d6cc; --control: #969187; --accent: #91401f; --on-accent: #fff;
+  --soft: #f5e7db; --quiet: #efeee8; --ring: #275fa2;
+  --good: #236349; --positive: #e6f3e9; --bad: #972f26; --negative: #fcebe4;
+  --amber: #fcf0cd; --warn: #815614;
+  font: 16px/1.6 var(--serif); color: var(--ink); background: var(--canvas);
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --canvas: #1e1e1c; --paper: #282826; --ink: #f0eee6; --muted: #c0beb6;
+    --line: #504f49; --control: #8a877d; --accent: #f3b18e; --on-accent: #331f15;
+    --soft: #483326; --quiet: #33332f; --ring: #97c7ff;
+    --good: #98d9b4; --positive: #233d31; --bad: #ffada0; --negative: #492c27;
+    --amber: #44371e; --warn: #ffd790;
+  }
 }
 * { box-sizing: border-box; }
-body { margin: 0; color: var(--ink); background: #f5f5f0; font: 15px/1.65 system-ui, sans-serif; }
-main { width: min(1160px, 94%); margin: 0 auto; }
-header, .heading, .line, .bar, .brand { display: flex; align-items: center; gap: .65rem; }
-header, .heading, .line { justify-content: space-between; }
-header, .bar, .heading, .line { flex-wrap: wrap; }
-header { border-bottom: 1px solid var(--line); padding: 20px 0; }
-.brand { font: bold 24px var(--serif); letter-spacing: -.6px; }
-.brand i { display: grid; place-content: center; width: 32px; height: 37px; border-radius: 4px 9px 4px 4px; background: var(--ink); color: white; }
-.brand small { font: 500 13px system-ui; color: var(--muted); margin-left: 4px; }
-button, input, select, textarea { color: var(--ink); font: inherit; background: white; border: 1px solid #bdcbd4; border-radius: 7px; padding: 7px 12px; }
-button, select, summary { cursor: pointer; font-size: 14px; font-weight: 550; }
-button:hover { background: #eff3ff; }
-button.solid { color: white; background: var(--accent); border-color: var(--accent); }
-button.solid:hover { background: #1a3b7c; }
-button.link { color: var(--accent); border: none; padding: .2em 0; }
-button.link:not(:hover) { background: transparent; }
-button:disabled { color: var(--muted); opacity: .6; cursor: default; }
-:focus-visible { outline: 3px solid #4979bb; outline-offset: 3px; }
-.heading { padding: 28px 0 19px; }
-.heading > div { min-width: 0; max-width: 100%; }
-.kicker { font-weight: 650; letter-spacing: .12em; font-size: 13px; color: var(--green); }
-h1, h2, h3, p { margin: 0; overflow-wrap: anywhere; }
-h1 { font: bold clamp(24px, 2.4vw, 32px)/1.4 var(--serif); margin: 6px 0 0; }
-h2 { font-size: 17px; }
-.total { display: grid; text-align: right; color: var(--muted); font-size: 13px; }
-.total strong { font: bold 32px var(--serif); color: var(--green); }
-.tip { background: #e7edf8; padding: 11px 17px; margin-bottom: 19px; border-left: 3px solid var(--accent); }
-.workbench { display: grid; grid-template-columns: minmax(0, .91fr) minmax(0, 1.09fr); gap: 19px; align-items: start; }
-.paper { background: var(--paper); border: 1px solid var(--line); border-radius: 13px; padding: 20px; min-width: 0; }
-nav { margin-top: 14px; display: grid; gap: 8px; max-height: 36vh; overflow-y: auto; }
-nav button { display: grid; grid-template-columns: 1fr auto; text-align: left; gap: 3px 8px; border-color: transparent; padding: 9px 12px; line-height: 1.55; min-width: 0; }
-nav button[aria-pressed=true] { border-color: #82a3df; background: #f2f6ff; }
-nav button:focus-visible { outline-offset: -3px; }
-nav span { color: var(--muted); font-size: 12px; }
-nav b { grid-column: 1 / -1; display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; font-size: 15px; font-weight: 550; overflow-wrap: anywhere; }
-nav strong { color: var(--green); font-size: 12px; }
-nav strong.warn { color: #934514; }
-.fields { margin-top: 16px; padding-top: 15px; border-top: 1px solid var(--line); display: grid; gap: 7px; }
-label { color: var(--muted); font-size: 14px; }
-#editIndex { font-size: 15px; font-weight: bold; color: var(--ink); }
-textarea { width: 100%; resize: vertical; }
-input[type=number] { width: 6em; }
-#titleText { width: min(22em, 70vw); }
-#status, #notice, #feedback { font-size: 14px; border-radius: 7px; margin: 15px 0 0; padding: 10px 12px; color: var(--green); background: #e3f3ed; }
-#status.warn, #notice, #feedback { color: #873506; background: #fff2e0; overflow-wrap: anywhere; }
-#candidates:not(:empty) { margin-top: 10px; }
-#source { margin: 18px 0; padding: 0 4px; overflow-y: auto; max-height: 48vh; scrollbar-gutter: stable; }
-#source p { display: grid; grid-template-columns: 2.2em 1fr; gap: 10px; padding: .5em 0; font: 17px/1.9 var(--serif); }
-#source span { white-space: pre-wrap; }
-#source small { font: 13px/2.4 ui-monospace, monospace; color: var(--muted); text-align: right; user-select: none; }
-mark { background: #ffea9d; color: #132d49; }
-.muted, details, footer { color: var(--muted); font-size: 14px; margin-top: 16px; }
-summary { color: var(--accent); }
-details p { margin-top: 8px; }
-footer { padding: 12px 0 36px; }
-#printed, #feedback { display: none; }
-@media (max-width: 770px) {
-  main { width: 92%; }
-  .workbench { grid-template-columns: minmax(0, 1fr); }
-  .total { display: flex; align-items: center; gap: 8px; }
-  .total strong { font-size: 21px; }
-  .bar { gap: .45rem; }
-  .bar button { padding: 7px 9px; }
-  .heading { padding: 16px 0; }
-  .paper { padding: 14px; }
-  #feedback:not(:empty) { display: block; }
+[hidden] { display: none !important; }
+:where(button,input,select,textarea) { color: inherit; font: inherit; min-width: 0; max-width: 100%; }
+:where(button,select,summary) { cursor: pointer; }
+:focus-visible { outline: 3px solid var(--ring); outline-offset: 3px; }
+:where(button,textarea,input,select)[aria-invalid="true"] { border-color: var(--bad); }
+:where(button,input,textarea,select):disabled { cursor: default; color: var(--muted); background: var(--quiet); }
+:where(h1,h2,h3,p,label,button,li,dt,dd,output,summary) { overflow-wrap: anywhere; }
+:where(code,pre,kbd) { font-family: Menlo, Consolas, monospace; }
+@media (prefers-contrast: more) {
+  :root { --line: var(--ink); --control: var(--ink); --muted: var(--ink); }
+}
+@media (forced-colors: active) {
+  :focus-visible { outline-color: Highlight; }
+}
+
+body,h1,h2,h3,p { margin:0; }
+main { width:min(1140px,calc(100% - 48px)); margin:auto; }
+header,.heading,.line,.bar,.brand,#editTitle,footer { display:flex; align-items:center; flex-wrap:wrap; gap:10px; }
+header,.heading,.line,footer { justify-content:space-between; }
+header { border-bottom:1px solid var(--line); padding:17px 0; }
+.brand { font-size:1.55rem; font-weight:700; letter-spacing:-.025em; }
+.brand small { font-size:.95rem; color:var(--muted); font-weight:400; }
+button,input,select,textarea { color:var(--ink); background:var(--paper); border:1px solid var(--control); border-radius:8px; padding:7px 12px; }
+button,select { font-size:.94rem; font-weight:600; min-height:40px; }
+button:hover { background:var(--quiet); }
+button.solid { color:var(--on-accent); background:var(--accent); border-color:var(--accent); }
+button.solid:hover { text-decoration:underline; text-underline-offset:4px; }
+button.link { color:var(--accent); border:0; padding:4px 0; background:transparent; }
+button.link:hover { text-decoration:underline; text-underline-offset:4px; }
+button:disabled { color:var(--muted); opacity:.65; }
+.heading { padding:20px 0 14px; }
+.heading > div { min-width:0; max-width:100%; }
+.kicker { font-size:.91rem; color:var(--muted); }
+h1 { font-size:clamp(1.3rem,2.4vw,1.88rem); line-height:1.42; margin-top:4px; }
+h2 { font-size:1.13rem; }
+.total { display:grid; text-align:right; color:var(--muted); font-size:.9rem; }
+.total strong { font-size:1.8rem; line-height:1.3; color:var(--good); }
+.workbench { display:grid; grid-template-columns:minmax(0,.91fr) minmax(0,1.09fr); gap:18px; align-items:start; }
+.paper { background:var(--paper); border:1px solid var(--line); border-radius:12px; padding:18px 20px; min-width:0; }
+nav { margin-top:10px; display:grid; gap:6px; max-height:34vh; overflow-y:auto; }
+nav button { display:grid; grid-template-columns:minmax(0,1fr) auto; text-align:left; gap:3px 8px; border-color:transparent; padding:9px 12px; line-height:1.55; min-width:0; }
+nav button[aria-pressed=true] { background:var(--soft); }
+nav button:focus-visible { outline-offset:-3px; }
+nav span { color:var(--muted); font-size:.85rem; }
+nav b { grid-column:1/-1; display:-webkit-box; overflow:hidden; -webkit-box-orient:vertical; -webkit-line-clamp:2; font-size:1rem; font-weight:600; }
+nav strong { color:var(--good); font-size:.85rem; }
+nav strong.warn { color:var(--warn); }
+.fields { margin-top:14px; padding-top:14px; border-top:1px solid var(--line); display:grid; grid-template-columns:minmax(0,1fr); gap:7px; }
+label { color:var(--muted); font-size:.94rem; }
+#editIndex { font-size:1rem; font-weight:bold; color:var(--ink); }
+textarea { width:100%; resize:vertical; min-height:4.5rem; }
+input[type=number] { width:5.4em; margin-inline-start:4px; }
+input[aria-invalid=true] { border-color:var(--bad); }
+#titleText { width:min(26em,100%); }
+#status,#notice,#feedback { font-size:.93rem; border-radius:8px; margin:12px 0 0; padding:10px 12px; color:var(--good); background:var(--positive); }
+#status.warn,#notice,#feedback { color:var(--bad); background:var(--negative); }
+#candidates:not(:empty) { margin-top:10px; }
+#source { margin:14px 0; padding:0 4px; overflow:auto; max-height:49vh; scrollbar-gutter:stable; }
+#source p { display:grid; grid-template-columns:2.2em minmax(0,1fr); gap:10px; padding:.44em 0; font-size:1.06rem; line-height:1.9; }
+#source span { white-space:pre-wrap; overflow-wrap:anywhere; }
+#source small { font-variant-numeric:tabular-nums; color:var(--muted); text-align:right; user-select:none; }
+mark { background:var(--amber); color:var(--ink); }
+.muted,footer { color:var(--muted); font-size:.9rem; margin-top:12px; }
+footer { padding:9px 0 24px; }
+#state { color:var(--warn); }
+#printed,#feedback { display:none; }
+@media (max-width:770px) {
+  main { width:calc(100% - 28px); }
+  .workbench { grid-template-columns:minmax(0,1fr); gap:14px; }
+  .total { display:flex; align-items:center; gap:8px; }
+  .total strong { font-size:1.28rem; }
+  .bar { gap:7px; }
+  .bar button { padding:7px 9px; }
+  .heading { padding:14px 0; }
+  .paper { padding:14px; }
+  #feedback:not(:empty) { display:block; }
+}
+@media (max-width:420px) {
+  header .bar { display:grid; width:100%; grid-template-columns:1fr 1fr; }
+  #save { grid-column:1/-1; }
+  #source p { grid-template-columns:1.6em minmax(0,1fr); }
+}
+@media (forced-colors:active) {
+  nav button[aria-pressed=true] { outline:2px solid Highlight; }
 }
 @media print {
-  body { background: white; color: #111; font-size: 11pt; }
-  main { display: none; }
-  #printed { display: block; }
-  #printed article { break-inside: avoid; margin: 20px 0; }
-  #printed h2 { font-size: 13pt; margin: 6px 0; }
-  #printed blockquote { border-left: 2px solid #888; margin: 0; padding-left: 1em; overflow-wrap: anywhere; }
+  :root,body { background:white; color:#111; font-size:11pt; color-scheme:light; }
+  main { display:none; }
+  #printed { display:block; }
+  #printed article { break-inside:avoid; margin:20px 0; }
+  #printed h2 { font-size:13pt; margin:6px 0; }
+  #printed blockquote { margin:6px 0; overflow-wrap:anywhere; white-space:pre-wrap; }
 }
 </style>
 </head>
@@ -98,7 +125,7 @@ footer { padding: 12px 0 36px; }
 <noscript>请启用 JavaScript 查看并编辑离线卡片。</noscript>
 <main>
   <header>
-    <div class="brand"><i aria-hidden="true">P</i>PaperCard <small>离线核对</small></div>
+    <div class="brand">PaperCard <small>离线核对</small></div>
     <div class="bar">
       <button id="sourceLoad">换原文</button>
       <button id="fresh">新卡片</button>
@@ -116,17 +143,17 @@ footer { padding: 12px 0 36px; }
       <h1 id="title"></h1>
       <button class="link" id="rename">编辑标题</button>
       <div id="editTitle" hidden>
-        <input id="titleText" type="text" aria-label="标题">
+        <input id="titleText" type="text" aria-label="标题" aria-describedby="notice">
         <button id="titleOK">保存标题</button>
+        <button id="titleCancel" class="link">取消</button>
       </div>
     </div>
     <div class="total"><strong id="count"></strong><span>条通过字面核对</span></div>
   </section>
-  <div class="tip" id="tip">试一试，把第一条观点中的 18 改为 8，看看页面的提示。用自己的文件练习时，先点「换原文」。</div>
   <div class="workbench">
     <div>
       <section class="paper">
-        <div class="line"><h2>阅读笔记</h2><button id="add" class="link">＋ 新增一条</button></div>
+        <div class="line"><h2>阅读笔记</h2><button id="add" class="link">新增批注</button></div>
         <nav id="notes" aria-label="选择批注"></nav>
         <div class="fields">
           <div class="line">
@@ -138,12 +165,12 @@ footer { padding: 12px 0 36px; }
             </select>
           </div>
           <label for="claim">观点或问题</label>
-          <textarea id="claim" rows="2" placeholder="我想让听众记住什么？"></textarea>
-          <label for="quote">原文摘录</label>
-          <textarea id="quote" rows="2" placeholder="从原文复制一段连续的单行文字"></textarea>
+          <textarea id="claim" rows="2"></textarea>
+          <label for="quote">原文摘录（单行）</label>
+          <textarea id="quote" rows="2"></textarea>
           <p id="feedback" aria-hidden="true"></p>
           <div class="line">
-            <label for="lineNumber">行号（可留空）<input id="lineNumber" type="number" min="1" step="1"></label>
+            <label for="lineNumber">行号（可留空）<input id="lineNumber" aria-describedby="status" type="number" min="1" step="1"></label>
             <button id="remove" class="link">移除本条</button>
           </div>
         </div>
@@ -157,16 +184,11 @@ footer { padding: 12px 0 36px; }
       <p id="status" aria-live="polite"></p>
       <div id="candidates" class="bar"></div>
       <div id="source" tabindex="0" role="region" aria-label="原文与行号"></div>
-      <div class="bar"><button id="useSelection">用选中的原文做摘录</button></div>
+      <div class="bar"><button id="useSelection">摘录选中文字</button></div>
       <p class="muted" id="meaning"></p>
-      <details>
-        <summary>怎样用自己的论文？</summary>
-        <p>点「换原文」，选择 UTF-8 编码的 TXT 或 Markdown。也可用已有项目的 sources 目录中相应论文的 paper.txt。选中一行里的部分文字作为摘录，再写下你的理解。</p>
-        <p>本页只在浏览器中处理文件。刷新会丢失编辑，记得下载批注 JSON。下次先换原文，再读入批注。换原文会自动清空练习数据，自己的笔记会保留。点「新卡片」可清空当前笔记，沿用这份原文。批注含摘录，打印也会带上摘录。</p>
-      </details>
     </section>
   </div>
-  <footer>PaperCard　/　文件留在本机　·　对照条件、单位和结论方向请结合原文判断。</footer>
+  <footer><span id="state" role="status"></span><span>原文 TXT / Markdown · 批注 JSON · UTF-8</span></footer>
 </main>
 <section id="printed"></section>
 <script id="dataset" type="application/json">{"source":"虚构阅读练习｜临时索引能帮人更快找到一条笔记吗？\n任务：24 位参与者各在同一份笔记库中查找两条不同的读书摘录。\n设计：参与者轮流使用顺序翻页和临时索引，两种方式的先后次序随机分配。\n结果：顺序翻页的中位用时为 32 秒，临时索引的中位用时为 18 秒。\n限制：每人用每种方式只查找了一次，没有记录建立索引所需的时间。\n本文仅用于演示如何核对观点与摘录，所有数据均为虚构。\n","document":{"title":"临时索引能帮人更快找到一条笔记吗？","practice":true,"notes":[{"type":"result","claim":"使用临时索引，查找一条笔记的中位用时从 32 秒降到 18 秒。","quote":"顺序翻页的中位用时为 32 秒，临时索引的中位用时为 18 秒。","line":4},{"type":"analysis","claim":"本次查找更快，但把建索引的时间算进去，首次使用可能并不划算。","quote":"没有记录建立索引所需的时间。","line":5},{"type":"question","claim":"多次查找，熟悉了笔记库以后，优势还会持续吗？","quote":"每人用每种方式只查找了一次","line":5}]}}</script>
@@ -236,6 +258,10 @@ if (typeof module !== "undefined") module.exports = Review;
   let doc = initial.document, lines = initial.source.split(/\r\n?|\n/);
   let selected = 0, full = false, dirty = false, results = [];
   const current = () => doc.notes[selected];
+  const state = () => {
+    const text = dirty ? "有未下载的修改" : "";
+    if ($("state").textContent !== text) $("state").textContent = text;
+  };
   const notify = text => {
     $("notice").textContent = text;
     $("notice").hidden = !text;
@@ -243,7 +269,7 @@ if (typeof module !== "undefined") module.exports = Review;
   const noteButton = (note, index) => {
     const button = element("button");
     button.append(element("span", String(index + 1).padStart(2, "0") + "　" + labels[note.type]),
-      element("strong"), element("b", note.claim || "写下第一个观点"));
+      element("strong"), element("b", note.claim || "未填观点"));
     button.onclick = () => {
       selected = index;
       full = false;
@@ -254,14 +280,14 @@ if (typeof module !== "undefined") module.exports = Review;
 
   function explain(result) {
     switch (result.status) {
-      case "invalid": return "请填写从 1 开始的整数行号，或清空行号。";
-      case "matched": return "第 " + result.line + " 行找到了摘录。" +
-        (current().type === "result" ? "观点中的数字都能在摘录里找到。" : "这条是你的" + labels[current().type] + "。");
-      case "incomplete": return "写下观点，再从原文同一行摘录一段连续文字。";
-      case "missing": return "没有找到这段摘录，请检查标点、空格和原文版本。";
-      case "ambiguous": return "有多行包含这段话。请核对上下文后选择行号。";
-      case "moved": return "指定行中没有这段话。请核对下面的位置。";
-      case "numbers": return "摘录中找不到这些数字：" + result.absent.join("、") + "。请核对第 " + result.line + " 行。";
+      case "invalid": return "行号应为正整数，或留空。";
+      case "matched": return "已定位至第 " + result.line + " 行" +
+        (current().type === "result" && /\d/.test(current().claim) ? " · 数字一致" : "");
+      case "incomplete": return /[\r\n]/.test(current().quote.trim()) ? "摘录跨行，请保留单行文字。" : "观点或摘录未填完整。";
+      case "missing": return "原文中未找到摘录，请核对标点和空格。";
+      case "ambiguous": return "多行匹配，需指定行号。";
+      case "moved": return "摘录与所填行号不符。";
+      case "numbers": return "第 " + result.line + " 行摘录缺少数字 " + result.absent.join("、");
     }
   }
 
@@ -307,7 +333,7 @@ if (typeof module !== "undefined") module.exports = Review;
     const result = results[selected];
     const row = $("notes").children[selected];
     row.children[0].textContent = String(selected + 1).padStart(2, "0") + "　" + labels[current().type];
-    row.children[2].textContent = current().claim || "写下你的观点";
+    row.children[2].textContent = current().claim || "未填观点";
     results.forEach((r, i) => {
       const button = $("notes").children[i];
       button.setAttribute("aria-pressed", i === selected ? "true" : "false");
@@ -318,12 +344,12 @@ if (typeof module !== "undefined") module.exports = Review;
     $("status").textContent = explain(result);
     $("status").className = result.status === "matched" ? "" : "warn";
     $("feedback").textContent = result.status === "matched" ? "" : explain(result);
-    $("meaning").textContent = current().type === "result"
-      ? "只对照摘录和数字写法。即使数字相同，也要检查条件、单位和比较方向。"
-      : "解读和问题仅定位摘录，不核对其中的数字。请确认读者能分清作者原意和你的推断。";
+    $("lineNumber").setAttribute("aria-invalid", String(["invalid", "moved"].includes(result.status)));
+    $("meaning").textContent = current().type === "result" ? "核对范围 · 摘录与数字" : "核对范围 · 摘录";
+    state();
     $("candidates").replaceChildren(...(result.candidates || []).map(n => {
       const button = element("button", "定位到第 " + n + " 行");
-      button.onclick = () => { $("lineNumber").value = n; edit(); };
+      button.onclick = () => { $("lineNumber").value = n; edit(); $("source").focus(); };
       return button;
     }));
     showSource(result);
@@ -333,7 +359,6 @@ if (typeof module !== "undefined") module.exports = Review;
     $("title").textContent = doc.title;
     document.title = doc.title + " · PaperCard";
     $("badge").textContent = doc.practice ? "阅读练习　/　虚构数据" : "我的精读卡";
-    $("tip").hidden = doc !== initial.document || !doc.practice;
   }
 
   function display() {
@@ -386,6 +411,7 @@ if (typeof module !== "undefined") module.exports = Review;
     selected = Math.min(selected, doc.notes.length - 1);
     dirty = true;
     display();
+    $("notes").children[selected].focus();
   };
   $("useSelection").onmousedown = event => event.preventDefault();
   $("useSelection").onclick = () => {
@@ -393,7 +419,7 @@ if (typeof module !== "undefined") module.exports = Review;
     const lineOf = node => (node?.nodeType === 1 ? node : node?.parentElement)?.closest("[data-line]");
     const line = lineOf(selection.anchorNode);
     if (!line || line !== lineOf(selection.focusNode) || !selection.toString().trim()) {
-      $("feedback").textContent = $("status").textContent = "请先在原文中选中同一行内的一段文字。";
+      $("feedback").textContent = $("status").textContent = "未选中单行摘录。";
       $("status").className = "warn";
       return;
     }
@@ -401,23 +427,41 @@ if (typeof module !== "undefined") module.exports = Review;
     $("lineNumber").value = line.dataset.line;
     full = false;
     edit();
+    $("quote").focus();
   };
   $("rename").onclick = () => {
     $("editTitle").hidden = false;
+    $("titleText").setAttribute("aria-invalid", "false");
     $("titleText").value = doc.title;
     $("titleText").focus();
   };
   $("titleOK").onclick = () => {
     const title = $("titleText").value.trim();
-    if (!title) return notify("标题不能为空。");
+    if (!title) {
+      $("titleText").setAttribute("aria-invalid", "true");
+      $("titleText").focus();
+      return notify("标题不能为空。");
+    }
     doc.title = title;
     dirty = true;
     $("editTitle").hidden = true;
     updateTitle();
+    state();
+    $("rename").focus();
     notify("");
   };
-  $("titleText").onkeydown = e => { if (e.key === "Enter") $("titleOK").click(); };
+  $("titleCancel").onclick = () => {
+    $("editTitle").hidden = true;
+    $("rename").focus();
+    notify("");
+  };
+  $("titleText").onkeydown = e => {
+    if (e.isComposing) return;
+    if (e.key === "Enter") $("titleOK").click();
+    if (e.key === "Escape") $("titleCancel").click();
+  };
 
+  let readId = 0;
   function openFile(prefix, apply) {
     const input = $(prefix + "File");
     $(prefix + "Load").onclick = () => input.click();
@@ -425,8 +469,10 @@ if (typeof module !== "undefined") module.exports = Review;
       const file = input.files[0];
       if (!file) return;
       input.value = "";
+      const id = ++readId;
       try {
         const text = new TextDecoder("utf-8", {fatal: true}).decode(await file.arrayBuffer());
+        if (id !== readId) return;
         if (!text.trim()) throw new Error("文件为空，请换一份。");
         if (!apply(text, file.name)) return;
         notify("");
@@ -435,7 +481,10 @@ if (typeof module !== "undefined") module.exports = Review;
         selected = 0;
         full = false;
         display();
+        $("claim").focus();
       } catch (error) {
+        if (id !== readId) return;
+        $(prefix + "Load").focus();
         notify(error instanceof SyntaxError ? "无法解析批注 JSON，请检查文件格式。" :
           error instanceof TypeError ? "请使用 UTF-8 编码的文本文件。" : error.message);
       }
@@ -445,6 +494,7 @@ if (typeof module !== "undefined") module.exports = Review;
   let sourceName = doc.title;
   $("fresh").onclick = () => {
     if (!confirm("清空当前笔记并沿用这份原文？如需保留笔记，请先下载批注。")) return;
+    readId++;
     doc = {title: sourceName, notes: [blank()], practice: !!doc.practice};
     dirty = true;
     selected = 0;
@@ -452,6 +502,7 @@ if (typeof module !== "undefined") module.exports = Review;
     $("editTitle").hidden = true;
     notify("");
     display();
+    $("claim").focus();
   };
   openFile("source", (text, name) => {
     if (doc.practice) {
@@ -481,6 +532,8 @@ if (typeof module !== "undefined") module.exports = Review;
     link.click();
     setTimeout(() => URL.revokeObjectURL(link.href), 30000);
     dirty = false;
+    state();
+    $("state").textContent = "已请求下载 papercard-notes.json";
     notify("");
   };
 
@@ -497,7 +550,6 @@ if (typeof module !== "undefined") module.exports = Review;
       );
       output.append(article);
     });
-    output.append(element("p", "字面核对只帮助定位摘录和查看结果中的数字，解读与问题属于读者笔记。"));
   }
   $("print").onclick = () => { printCard(); window.print(); };
   window.addEventListener("beforeprint", printCard);
